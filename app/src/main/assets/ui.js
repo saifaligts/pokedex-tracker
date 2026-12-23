@@ -56,3 +56,8 @@ el('backup').onclick=()=>{
 };
 for(const id of ['region','filter','query']) el(id).oninput=render;
 render();
+
+if (window.Android && typeof Android.scanVideo === 'function') {
+  el('scan').hidden = false;
+  el('scan').onclick = () => Android.scanVideo();
+}

@@ -11,6 +11,7 @@ progress{width:100%;accent-color:#6ce6bf}nav{margin-top:14px}select{flex:1}input
 </style>
 <header><h1>pokedex-tracker</h1><div><button id="backup">Backup</button> <button id="add">Import</button></div></header>
 <section>REGIONAL PROGRESS<strong id="total"></strong><progress id="bar"></progress><div id="detail"></div></section>
+<button id="scan" style="width:100%;margin-top:12px" hidden>Scan local video · Preview only</button>
 <nav><select id="region" aria-label="Region"></select><select id="filter" aria-label="Status"><option value="">All entries</option><option value="missing">Missing</option><option value="seen_only">Seen only</option><option value="unseen">Unseen</option><option value="caught">Caught</option></select></nav>
 <input id="query" type="search" placeholder="Search name or number" aria-label="Search">
 <div id="message" role="status"></div><main id="list"></main>

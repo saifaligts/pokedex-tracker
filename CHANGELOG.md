@@ -2,10 +2,13 @@
 
 ## Unreleased
 
+- Added an Android-only, read-only scan preview with local frame sampling, duplicate filtering, bundled OCR and provisional tile estimates. The APK grows to about 44 MiB.
+- Added JVM tests for label matching, duplicate frames, synthetic tiles and conflicting observations. The scanner branch runs these tests in CI.
+
 - Configured Gradle dependency repositories so Android resource linking can resolve AAPT2.
 
 - Updated Android SDK setup to request platform tools and both required build tool versions explicitly. Added JavaScript syntax and APK signature checks to CI.
 
 - Documented the codebase audit, Android build failure, Mac setup and offline scanning roadmap.
 - Added regression coverage for unknown sightings and preserving progress across imports and backup restores.
-- Recorded branch, approval and test conventions. Application behavior and storage are unchanged.
+- Recorded branch, approval and test conventions. The collection storage format is unchanged.

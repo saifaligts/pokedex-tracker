@@ -6,7 +6,15 @@ An offline Android Pokédex checklist with a browser preview. Java hosts a bundl
 
 Open the project folder. In its terminal run `python3 -m http.server 8080 --bind 127.0.0.1 --directory app/src/main/assets` and visit http://127.0.0.1:8080. On Windows use py instead of python3.
 
-Choose Import once per regional JSON file. Each file must contain an entries array with dex_id (positive integer), name, region and caught (boolean). Optional fields include seen, evolve_from, requirement and standard_candy. Totals cover only imported entries. Filter by region or status. Tap a status and confirm to cycle through states. A new import retains existing catches. Export Backup before clearing storage or changing devices. Backups contain entries, excluding regional header totals. Browser and Android storage are independent. Video scanning is planned.
+Choose Import once per regional JSON file. Each file must contain an entries array with dex_id (positive integer), name, region and caught (boolean). Optional fields include seen, evolve_from, requirement and standard_candy. Totals cover only imported entries. Filter by region or status. Tap a status and confirm to cycle through states. A new import retains existing catches. Export Backup before clearing storage or changing devices. Backups contain entries, excluding regional header totals. Browser and Android storage are independent. The Android build also has a read-only video scanner prototype.
+
+## Scan a recording on Android
+
+Tap **Scan local video · Preview only** and choose a local portrait video. Keep the app open. Cancel stops processing after the current frame. Closing the review discards the results. No video, frame or scan result is added to the collection.
+
+The prototype expects a light background, three columns and three- or four-digit numbers below the sprites. It pairs consecutive numbers on the same row, so isolated labels and other layouts can be missed. It samples at most 600 frames, at least 0.5 seconds apart. It skips near-duplicates and reports sample counts and first timestamps. The classifier estimates color, silhouette or empty tile. Pale sprites and loading tiles can look empty. Treat all readings as unverified, including repeated ones. Conflicting estimates are flagged.
+
+The [bundled OCR model](https://developers.google.com/ml-kit/vision/text-recognition/v2/android) increases APK size. No network permission or account is required. For a smoke test in airplane mode use a synthetic three-second still video with three columns labelled 001, 002 and 003, a saturated red square above 001, a black square above 002 and a blank area above 003. Expect caught, seen only and unseen with five duplicates. Check that closing the report leaves totals unchanged.
 
 ## Test locally
 
@@ -34,7 +42,8 @@ Expect 1/3 caught, two missing, one seen only and one unknown. Change Sample to 
 Install a JDK 17 registered with macOS and put the Gradle 8.9 distribution's bin directory on PATH. There is no wrapper. Install Android SDK Command-line Tools (latest) via Android Studio's SDK Manager or the standalone SDK. Adjust ANDROID_HOME if your SDK is elsewhere. Initial tool and dependency downloads need connectivity.
 
 ```sh
-export JAVA_HOME="$(/usr/libexec/java_home -v 17)"
+# Skip this assignment if JAVA_HOME already points to a local JDK 17.
+export JAVA_HOME="${JAVA_HOME:-$(/usr/libexec/java_home -v 17)}"
 export ANDROID_HOME="$HOME/Library/Android/sdk"
 export PATH="$JAVA_HOME/bin:$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"
 java -version
@@ -42,7 +51,7 @@ javac -version
 gradle --version
 sdkmanager --licenses
 sdkmanager "platform-tools" "platforms;android-35" "build-tools;34.0.0" "build-tools;35.0.0"
-gradle :app:assembleDebug
+gradle :app:testDebugUnitTest :app:assembleDebug
 ```
 
 [Android Gradle Plugin 8.7](https://developer.android.com/build/releases/agp-8-7-0-release-notes) defaults to Build Tools 34.0.0. The workflow also requests 35.0.0.
@@ -57,4 +66,4 @@ adb shell am start -n dev.dex.tracker/.MainActivity
 
 ## Development
 
-Use a local feature branch and review staged files. Keep recordings, exports, keys and credentials outside the repository. Push only with approval. GitHub Actions is configured to test, assemble and upload pokedex-tracker-debug. Debug signing keys can differ between builds. See the [audit and roadmap](ROADMAP.md) for the observed CI failure and [changelog](CHANGELOG.md) for changes.
+Use a local feature branch and review staged files. Keep recordings, exports, keys and credentials outside the repository. Push only with approval. GitHub Actions is configured to test, assemble and upload pokedex-tracker-debug. Debug signing keys can differ between builds. See the [audit and roadmap](ROADMAP.md) for the CI repair and scanner limitations and [changelog](CHANGELOG.md) for changes.

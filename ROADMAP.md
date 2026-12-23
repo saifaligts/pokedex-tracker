@@ -13,7 +13,9 @@ The single Android app module uses Java, Android Gradle Plugin 8.7.3, compile/ta
 
 [Android run 1](https://github.com/saifaligts/pokedex-tracker/actions/runs/51433198125/job/158931210191) passed Node and Java setup. The setup-android v3 step ran `sdkmanager tools`, which failed with “Failed to find package 'tools'”. SDK 35 installation, Gradle setup, assembly and APK upload were skipped.
 
-Use [setup-android](https://github.com/android-actions/setup-android) with an explicit `packages: platform-tools` input and keep the separate SDK install. Include Build Tools 34.0.0 for AGP 8.7 alongside the workflow's 35.0.0. Add the UI syntax check to CI. Consider a verified Gradle 8.9 wrapper for parity. Require a successful debug build, downloadable APK and offline launch on API 26 and 35 before relying on CI.
+Resolved on the build branch in [run 3](https://github.com/saifaligts/pokedex-tracker/actions/runs/51436794930). Both local and hosted builds verified the signed APK at d11eb82. Gradle also needed project repositories to resolve AAPT2. API 35 launch passed locally. API 26 remains untested.
+
+Keep [setup-android](https://github.com/android-actions/setup-android) with an explicit `packages: platform-tools` input and keep the separate SDK install. Include Build Tools 34.0.0 for AGP 8.7 alongside the workflow's 35.0.0. CI checks UI syntax and verifies the APK signature. Consider a verified Gradle 8.9 wrapper for parity. Require a successful debug build, downloadable APK and offline launch on API 26 and 35 before relying on CI.
 
 ## 2. Protect existing collections
 
@@ -26,6 +28,8 @@ Use [setup-android](https://github.com/android-actions/setup-android) with an ex
 Test upgrades on a disposable device with synthetic imports, manual edits and a same-key APK update. Verify both the original storage and exported rows. Keep private recordings and exports outside Git even when ignored.
 
 ## 3. Build a read-only scanner prototype
+
+Local prototype status — Android 35 emulator testing in airplane mode passed for a synthetic three-column clip. The scanner uses bundled OCR and basic pixel thresholds, with a fixed crop above each number. It reports observations without saving. Adaptive layout detection, blur and loading checks, ID validation against regional data, calibrated confidence, real-device performance and private recording validation remain open.
 
 Keep the WebView for collection management. Put decoding and recognition in Java behind a small scan-session interface. This keeps large frames off the JavaScript bridge and allows independent tests of recognition and merge logic.
 
