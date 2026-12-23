@@ -26,3 +26,21 @@ test('two regional imports with 258 synthetic records',()=>{
   assert.equal(Dex.select(data,'B','seen_only','').length,8);
   assert.equal(Dex.select(data,'B','unseen','').length,4);
 });
+
+test('absent sighting evidence stays unknown across backup and restore',()=>{
+  const input = {...a,caught:false};
+  const saved = Dex.merge([], {entries:[input]});
+  assert.equal(saved[0].status,'unknown');
+  assert.equal(saved[0].seen,null);
+  assert.equal(Dex.select(saved,'','unseen','').length,0);
+  assert.deepEqual(Dex.merge([],JSON.parse(JSON.stringify({entries:saved}))),saved);
+});
+
+test('partial imports preserve sightings, explicit unseen and optional fields',()=>{
+  const saved = Dex.merge([], {entries:[
+    {...a,caught:false,seen:false}, {...b,standard_candy:25}
+  ]});
+  const next = Dex.merge(saved, {entries:[{...a,caught:false},{...b,seen:false}]});
+  assert.deepEqual(next.map(row=>row.status),['unseen','seen_only']);
+  assert.deepEqual(next,saved);
+});

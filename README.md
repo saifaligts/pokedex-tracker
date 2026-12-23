@@ -8,12 +8,53 @@ Open the project folder. In its terminal run `python3 -m http.server 8080 --bind
 
 Choose Import once per regional JSON file. Each file must contain an entries array with dex_id (positive integer), name, region and caught (boolean). Optional fields include seen, evolve_from, requirement and standard_candy. Totals cover only imported entries. Filter by region or status. Tap a status and confirm to cycle through states. A new import retains existing catches. Export Backup before clearing storage or changing devices. Backups contain entries, excluding regional header totals. Browser and Android storage are independent. Video scanning is planned.
 
-## Build
+## Test locally
 
-Use JDK 17, Gradle 8.9 and Android SDK 35. Set ANDROID_HOME and run `gradle :app:assembleDebug`. This starter uses installed Gradle without a wrapper. GitHub Actions also runs tests and builds a debug APK. Under Actions select Android and a successful run, then download pokedex-tracker-debug. Different CI runs can use different debug signing keys. Back up before reinstalling.
+From the repository root with Node 22, run both checks. No npm install is needed.
 
-## GitHub
+```sh
+node --test tests/*.test.js
+node --check app/src/main/assets/ui.js
+```
 
-If starting from a ZIP, extract it and open the folder containing settings.gradle. Initialize Repository in Source Control. Review files, stage, commit, then run Publish to GitHub from the Command Palette. Choose private. If already cloned, use a feature branch and push a pull request instead.
+For a manual check, use a fresh browser profile. Save this synthetic example as a JSON file outside the repository and import it.
 
-Run `node --test tests/*.test.js` with Node 22. Keep recordings, exports and credentials outside the repository.
+```json
+{"entries":[
+  {"dex_id":1,"name":"Example","region":"Test","caught":true},
+  {"dex_id":2,"name":"Sample","region":"Test","caught":false,"seen":true},
+  {"dex_id":3,"name":"Demo","region":"Test","caught":false}
+]}
+```
+
+Expect 1/3 caught, two missing, one seen only and one unknown. Change Sample to caught, reload and reimport the original. Expect 2/3 caught. Export Backup and import it in another empty profile to check restoration. Repeat on a test Android device to exercise the document picker. Stop the preview with Ctrl+C.
+
+## Build on macOS
+
+Install a JDK 17 registered with macOS and put the Gradle 8.9 distribution's bin directory on PATH. There is no wrapper. Install Android SDK Command-line Tools (latest) via Android Studio's SDK Manager or the standalone SDK. Adjust ANDROID_HOME if your SDK is elsewhere. Initial tool and dependency downloads need connectivity.
+
+```sh
+export JAVA_HOME="$(/usr/libexec/java_home -v 17)"
+export ANDROID_HOME="$HOME/Library/Android/sdk"
+export PATH="$JAVA_HOME/bin:$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"
+java -version
+javac -version
+gradle --version
+sdkmanager --licenses
+sdkmanager "platform-tools" "platforms;android-35" "build-tools;34.0.0" "build-tools;35.0.0"
+gradle :app:assembleDebug
+```
+
+[Android Gradle Plugin 8.7](https://developer.android.com/build/releases/agp-8-7-0-release-notes) defaults to Build Tools 34.0.0. The workflow also requests 35.0.0.
+
+Start one API 26+ emulator or connect an authorized USB debugging device. Use a disposable test device for the first install. For updates, back up first and use the same signing key. If signatures differ, avoid uninstalling the existing app until you have verified a restorable backup.
+
+```sh
+adb devices
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+adb shell am start -n dev.dex.tracker/.MainActivity
+```
+
+## Development
+
+Use a local feature branch and review staged files. Keep recordings, exports, keys and credentials outside the repository. Push only with approval. GitHub Actions is configured to test, assemble and upload pokedex-tracker-debug. Debug signing keys can differ between builds. See the [audit and roadmap](ROADMAP.md) for the observed CI failure and [changelog](CHANGELOG.md) for changes.
