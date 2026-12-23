@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.1.0-beta.4 — 2026-12-23
+
 - Added Manage data with a confirmed reset of saved collection entries, history and repair undo.
 
 - Added offline acquisition filters to Collection → Missing. Browse past wild encounters, evolutions, raids, eggs, research, regional restrictions and special encounters. Optionally show unrecorded species separately without changing saved progress.
