@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Restored downloadable Tracker Preview APKs for successful development builds. Preview installs separately from Tracker Plus. Increased Gradle memory for the additional build variant.
+
 ## 0.1.0-beta.2 — 2026-12-23
 
 - Always count unreleased species as Unseen in regional progress, filters, scan review and repairs. Preserve prior registrations in backups and lock manual status changes until release.

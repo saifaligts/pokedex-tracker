@@ -3,6 +3,14 @@ android {
     namespace 'dev.dex.tracker'
     compileSdk 35
     buildTypes {
+        preview {
+            initWith release
+            applicationIdSuffix '.preview'
+            versionNameSuffix '-preview'
+            manifestPlaceholders = [trackerLabel: 'Tracker Preview']
+            matchingFallbacks = ['release']
+            signingConfig signingConfigs.debug
+        }
         release {
             applicationIdSuffix '.plus'
             if (!System.getenv('TRACKER_VERSION_NAME')) versionNameSuffix '-plus'

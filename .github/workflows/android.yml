@@ -46,6 +46,24 @@ jobs:
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging app/build/outputs/apk/release/app-release-unsigned.apk > package.txt
           grep -F "package: name='dev.dex.tracker.plus' versionCode='$TRACKER_VERSION_CODE'" package.txt
           grep -F "application-label:'Tracker Plus'" package.txt
+      - name: Build and verify development APK
+        if: steps.channel.outputs.publish != 'true'
+        run: |
+          set -euo pipefail
+          gradle :app:assemblePreview
+          cp app/build/outputs/apk/preview/app-preview.apk Tracker-Preview.apk
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          "$tools/aapt" dump badging Tracker-Preview.apk > preview.txt
+          grep -F "package: name='dev.dex.tracker.preview' versionCode='$TRACKER_VERSION_CODE'" preview.txt
+          grep -F "application-label:'Tracker Preview'" preview.txt
+          "$tools/apksigner" verify Tracker-Preview.apk
+      - name: Upload test APK
+        if: steps.channel.outputs.publish != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: Tracker-Preview
+          path: Tracker-Preview.apk
+          if-no-files-found: error
       - name: Sign and verify tagged Tracker Plus APK
         if: steps.channel.outputs.publish == 'true'
         env:

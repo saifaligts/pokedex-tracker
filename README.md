@@ -112,9 +112,15 @@ adb shell am start -n dev.dex.tracker/.MainActivity
 
 Use a local feature branch and review staged files. Keep recordings, exports, keys and credentials outside the repository. Push only with approval. Local debug builds use the original package and are for test devices. Signed releases use dev.dex.tracker.plus and the Android workflow run number as version code. Keep the dedicated key and password backed up privately. The workflow checks the public certificate fingerprint and requires TRACKER_KEYSTORE_BASE64 and TRACKER_STORE_PASSWORD in Actions secrets. Never regenerate the key for routine updates. See the [audit and roadmap](ROADMAP.md) for the CI repair and scanner limitations and [changelog](CHANGELOG.md) for changes.
 
+## Download a development APK
+
+Sign in to GitHub and open [Android Actions](https://github.com/saifaligts/pokedex-tracker/actions/workflows/android.yml). Select a successful run for your branch and commit. Under **Artifacts**, download **Tracker-Preview**, extract the ZIP and install **Tracker-Preview.apk**. Preview uses its own storage and package `dev.dex.tracker.preview`. Import a backup if you want to test with an existing collection. The public Tracker Plus app remains separate.
+
+Preview uses a debug certificate that can differ between runners. If Android rejects a preview update, back up your preview data before uninstalling Tracker Preview. Keep Tracker Plus installed.
+
 ## Publishing releases
 
-Regular branch pushes, pull requests and manual runs build and test only. Each approved merge to main includes a release. Prepare release notes and update the changelog before merging. After CI passes on main, tag the exact merged commit and push the tag. The merge request authorizes this release. Use the next unused version. For example, for the second beta run:
+Successful branch pushes, pull requests and manual runs upload a test APK without creating a release. Each approved merge to main includes a release. Prepare release notes and update the changelog before merging. After CI passes on main, tag the exact merged commit and push the tag. The merge request authorizes this release. Use the next unused version. For example, for the second beta run:
 
 ```sh
 git fetch origin main --tags
