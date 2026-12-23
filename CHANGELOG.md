@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 0.1.0-beta.1 — 2026-12-23
+
+- First public beta. Version tags now publish a signed Tracker Plus APK and checksum. Development builds run tests without creating releases.
+
 - Added CSV backup and restore alongside compact regional-compatible JSON. Both formats preview the merge and retain existing registrations and metadata.
 - Raised the Android import limit to 16 MiB and applied the same file limit to exports and browser imports. Protected saved progress against stale writes, corrupt startup data and failed storage writes.
 

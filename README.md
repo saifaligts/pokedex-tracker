@@ -4,7 +4,7 @@ An offline Android Pokédex checklist with a browser preview. Java hosts a bundl
 
 ## Install or update Tracker Plus
 
-Download **Tracker-Plus** from a successful Android push run on `feature/collection-planner` or `main`. Extract the ZIP and install **Tracker-Plus.apk**. Use the latest signed build for updates.
+Open [GitHub Releases](https://github.com/saifaligts/pokedex-tracker/releases) and download **Tracker-Plus.apk** under Assets. Install it on Android 8.0 or newer. Back up first. Beta versions are marked as pre-releases.
 
 Older GitHub debug APKs used temporary keys. Android rejects updates signed by a different key. Tracker Plus uses a separate package so both apps can stay installed. In the old app tap **Backup**, save the JSON outside the app, then use **Import** in Tracker Plus and confirm the merge. Verify counts and individual entries before retiring the old app. Storage is separate. Keep the original app and backup if import fails.
 
@@ -101,3 +101,15 @@ adb shell am start -n dev.dex.tracker/.MainActivity
 ## Development
 
 Use a local feature branch and review staged files. Keep recordings, exports, keys and credentials outside the repository. Push only with approval. Local debug builds use the original package and are for test devices. Signed releases use dev.dex.tracker.plus and the Android workflow run number as version code. Keep the dedicated key and password backed up privately. The workflow checks the public certificate fingerprint and requires TRACKER_KEYSTORE_BASE64 and TRACKER_STORE_PASSWORD in Actions secrets. Never regenerate the key for routine updates. See the [audit and roadmap](ROADMAP.md) for the CI repair and scanner limitations and [changelog](CHANGELOG.md) for changes.
+
+## Publishing releases
+
+Regular branch pushes, pull requests and manual runs build and test only. To publish, review the intended commit on main and wait for successful CI. With explicit approval, tag that commit and push only the version tag. Use the next unused version. For example, for the second beta run:
+
+```sh
+git fetch origin main --tags
+git tag -a v0.1.0-beta.2 origin/main -m "Tracker Plus 0.1.0 beta 2"
+git push origin refs/tags/v0.1.0-beta.2
+```
+
+The Android workflow accepts vX.Y.Z for stable versions and suffixes -alpha.N, -beta.N or -rc.N for pre-releases. Only tag pushes for commits reachable from main sign and publish the APK. The public release includes a SHA-256 checksum and uses `.github/releases/<tag>.md` if present, otherwise GitHub generates notes. Keep the workflow filename stable to preserve increasing Android version codes. Never move a published tag.

@@ -5,7 +5,7 @@ android {
     buildTypes {
         release {
             applicationIdSuffix '.plus'
-            versionNameSuffix '-plus'
+            if (!System.getenv('TRACKER_VERSION_NAME')) versionNameSuffix '-plus'
             manifestPlaceholders = [trackerLabel: 'Tracker Plus']
         }
     }
@@ -15,7 +15,7 @@ android {
         minSdk 26
         targetSdk 35
         versionCode providers.environmentVariable('TRACKER_VERSION_CODE').getOrElse('1').toInteger()
-        versionName '0.1'
+        versionName providers.environmentVariable('TRACKER_VERSION_NAME').getOrElse('0.1')
     }
 }
 
