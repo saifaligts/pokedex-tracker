@@ -38,6 +38,29 @@ public class ScanRulesTest {
         assertEquals(UNKNOWN, ScanRules.classify(pixels));
     }
 
+    @Test public void fourColumnRowsAllowCenteredNumbersAndMissingOcr() {
+        assertTrue(ScanRules.rowMate(10, 0, 200, 13, 3, 201, 100));
+        assertTrue(ScanRules.rowMate(10, 0, 200, 11, 1, 157, 100));
+        assertFalse(ScanRules.rowMate(10, 0, 200, 10, 0, 200, 100));
+        assertFalse(ScanRules.rowMate(10, 0, 200, 12, 1, 200, 100));
+        assertFalse(ScanRules.rowMate(10, 0, 200, 11, 1, 330, 100));
+    }
+
+    @Test public void aquaGridSeparatesPaleSpritesAndTintedShadows() {
+        int[] pixels = new int[10000];
+        assertTrue(ScanRules.aqua(0xa7e4ed));
+        assertFalse(ScanRules.aqua(0xffffff));
+        Arrays.fill(pixels, 0xa7e4ed);
+        // Blank space alone cannot establish a centered number.
+        assertEquals(UNKNOWN, ScanRules.aquaSprite(pixels));
+        Arrays.fill(pixels, 0, 500, 0x70bed1);
+        assertEquals(SEEN_ONLY, ScanRules.aquaSprite(pixels));
+        Arrays.fill(pixels, 0, 110, 0xe1eef6);
+        assertEquals(CAUGHT, ScanRules.aquaSprite(pixels));
+        Arrays.fill(pixels, 0, 500, 0x994812);
+        assertEquals(CAUGHT, ScanRules.aquaSprite(pixels));
+    }
+
     @Test public void keepsDisagreementVisible() {
         ScanRules.Evidence evidence = new ScanRules.Evidence();
         evidence.observe(CAUGHT, 500);

@@ -43,8 +43,8 @@ final class VideoScan {
                     int[] current = signature(frame);
                     if (ScanRules.duplicate(previous, current)) { duplicates++; continue; }
                     previous = current;
-                    Text text = Tasks.await(reader.process(InputImage.fromBitmap(frame, 0)));
-                    inspect(frame, text, ms);
+                    if (isAquaGrid(frame)) inspectAqua(frame, reader, ms);
+                    else inspect(frame, Tasks.await(reader.process(InputImage.fromBitmap(frame, 0))), ms);
                     samples++;
                 } finally {
                     frame.recycle();
@@ -56,7 +56,7 @@ final class VideoScan {
         StringBuilder report = new StringBuilder("Estimates only. Nothing saved.\n")
                 .append(samples).append(" analyzed · ").append(duplicates).append(" duplicates · ")
                 .append(skipped).append(" unreadable\n\n");
-        if (results.isEmpty()) report.append("No matching rows. Try a slower recording with three columns and numbers below sprites.");
+        if (results.isEmpty()) report.append("No matching rows. Try a slower recording with three light columns or four aqua columns.");
         results.forEach((id, evidence) -> report.append(evidence.summary(id)).append('\n'));
         return report.toString();
     }
@@ -80,6 +80,87 @@ final class VideoScan {
             values[i] = ((p >> 16 & 255) + 2 * (p >> 8 & 255) + (p & 255)) / 4;
         }
         return values;
+    }
+
+    private static final class Label {
+        final int id, column, y, center;
+
+        Label(int id, int column, int y, int center) {
+            this.id = id;
+            this.column = column;
+            this.y = y;
+            this.center = center;
+        }
+    }
+
+    private static boolean isAquaGrid(Bitmap frame) {
+        int background = 0;
+        for (int y = 2; y < 8; y++)
+            for (int x = 1; x < 10; x++)
+                if (ScanRules.aqua(frame.getPixel(frame.getWidth()*x/10, frame.getHeight()*y/10))) background++;
+        return background > 22;
+    }
+
+    // Isolate dark teal digits so artwork and buttons do not merge with the OCR labels.
+    private static Bitmap digitMask(Bitmap frame) {
+        int w = frame.getWidth(), h = frame.getHeight();
+        Bitmap mask = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+        int[] row = new int[w];
+        for (int y = 0; y < h; y++) {
+            frame.getPixels(row, 0, w, 0, y, w, 1);
+            for (int x = 0; x < w; x++) {
+                int r = row[x] >> 16 & 255, g = row[x] >> 8 & 255, b = row[x] & 255;
+                row[x] = g < 171 && g > 85 && g - r > 37 && Math.abs(b-g) < 32 ? 0xff000000 : 0xffffffff;
+            }
+            mask.setPixels(row, 0, w, 0, y, w, 1);
+        }
+        return mask;
+    }
+
+    private void inspectAqua(Bitmap frame, TextRecognizer reader, long ms) throws Exception {
+        int w = frame.getWidth(), h = frame.getHeight(), pitch = Math.round(w * .233f);
+        if (pitch < 60 || h <= w) return;
+        Bitmap mask = digitMask(frame);
+        Text text;
+        try {
+            text = Tasks.await(reader.process(InputImage.fromBitmap(mask, 0)));
+        } finally {
+            mask.recycle();
+        }
+        ArrayList<Label> labels = new ArrayList<>();
+        for (Text.TextBlock block : text.getTextBlocks())
+            for (Text.Line line : block.getLines())
+                for (Text.Element word : line.getElements()) {
+                    Rect box = word.getBoundingBox();
+                    int id = ScanRules.number(word.getText());
+                    if (box == null || id == 0 || box.width() > .62*pitch) continue;
+                    int column = box.centerX() * 4 / w;
+                    int center = (w - 3*pitch)/2 + column*pitch;
+                    if (column >= 0 && column < 4 && Math.abs(box.centerX() - center) < .11*pitch)
+                        labels.add(new Label(id, column, box.centerY(), center));
+                }
+        int side = (int)(pitch * .78);
+        int[] pixels = new int[side*side];
+        for (Label a : labels) {
+            int y = a.y;
+            boolean paired = false, raised = false;
+            for (Label b : labels) {
+                if (!ScanRules.rowMate(a.id,a.column,y,b.id,b.column,b.y,pitch)) continue;
+                paired = true;
+                if (b.y - y > pitch * .3) raised = true;
+            }
+            // Exclude the region header and bottom view controls.
+            if (!paired || y > h * .82 || y - pitch < h * .10) continue;
+            int x = a.center - side/2;
+            ScanRules.State state;
+            if (raised) {
+                state = ScanRules.State.UNSEEN;
+            } else {
+                frame.getPixels(pixels,0,side,x,y-side-pitch/7,side,side);
+                state = ScanRules.aquaSprite(pixels);
+            }
+            results.computeIfAbsent(a.id,k -> new ScanRules.Evidence()).observe(state, ms);
+        }
     }
 
     private void inspect(Bitmap frame, Text text, long ms) {

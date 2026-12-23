@@ -12,7 +12,13 @@ Choose Import once per regional JSON file. Each file must contain an entries arr
 
 Tap **Scan local video · Preview only** and choose a local portrait video. Keep the app open. Cancel stops processing after the current frame. Closing the review discards the results. No video, frame or scan result is added to the collection.
 
-The prototype expects a light background, three columns and three- or four-digit numbers below the sprites. It pairs consecutive numbers on the same row, so isolated labels and other layouts can be missed. It samples at most 600 frames, at least 0.5 seconds apart. It skips near-duplicates and reports sample counts and first timestamps. The classifier estimates color, silhouette or empty tile. Pale sprites and loading tiles can look empty. Treat all readings as unverified, including repeated ones. Conflicting estimates are flagged.
+Use portrait recordings with the standard Pokémon tab selected. The scanner supports two layouts.
+
+- On four-column aqua grids, it isolates teal digits and checks the spacing and numbering of labels within each row. A centered number needs a lower label in the same row to establish an unseen tile. An entire row of centered numbers can be ambiguous.
+- On light three-column grids, it pairs consecutive numbers below the sprites.
+
+Both paths need readable three- or four-digit labels. Isolated entries, overlays, different themes and rapid scrolls can cause misses. The scanner does not enforce regional boundaries. Check the first and last IDs in the review.
+It samples at most 600 frames, at least 0.5 seconds apart. It skips near-duplicates and reports sample counts and first timestamps. The classifier estimates color, silhouette or empty tile. Pale sprites and loading tiles can look empty. Treat all readings as unverified, including repeated ones. Conflicting estimates are flagged.
 
 The [bundled OCR model](https://developers.google.com/ml-kit/vision/text-recognition/v2/android) increases APK size. No network permission or account is required. For a smoke test in airplane mode use a synthetic three-second still video with three columns labelled 001, 002 and 003, a saturated red square above 001, a black square above 002 and a blank area above 003. Expect caught, seen only and unseen with five duplicates. Check that closing the report leaves totals unchanged.
 

@@ -2,7 +2,7 @@ package dev.dex.tracker;
 
 import java.util.Locale;
 
-/** Conservative heuristics for a three-column grid with labels below the sprites. */
+/** Separate rules for light three-column and aqua four-column grids. */
 final class ScanRules {
     enum State { CAUGHT, SEEN_ONLY, UNSEEN, UNKNOWN }
 
@@ -14,6 +14,32 @@ final class ScanRules {
     static boolean adjacent(int id, int x, int y, int other, int ox, int oy, int pitch) {
         return Math.abs(other - id) == 1 && Math.abs(oy - y) < pitch / 8
                 && Math.abs((ox - x) - (other - id) * pitch) < pitch / 4;
+    }
+
+    static boolean aqua(int pixel) {
+        int r = pixel >> 16 & 255, g = pixel >> 8 & 255, b = pixel & 255;
+        return g > 195 && b > 210 && b - r > 24 && Math.abs(g - b) < 40;
+    }
+
+    // IDs in one row must advance with the column. Empty cards have a raised label.
+    static boolean rowMate(int id, int column, int y, int other, int col, int oy, int pitch) {
+        if (col == column || other - id != col - column) return false;
+        int diff = Math.abs(oy - y);
+        return diff < pitch / 10 || Math.abs(diff - pitch * .43) < pitch * .08;
+    }
+
+    static State aquaSprite(int[] pixels) {
+        int sprite = 0, shadow = 0;
+        for (int pixel : pixels) {
+            int r = pixel >> 16 & 255, g = pixel >> 8 & 255, b = pixel & 255;
+            // Pale sprites can blend into aqua. Count near-white highlights too.
+            boolean highlight = r > 205 && g - r < 23;
+            if (highlight || g < 160 || b < 175 || r > g + 12 || b - g > 50) sprite++;
+            else if (g < 202 && b - r > 70 && b - g < 36) shadow++;
+        }
+        if (sprite > pixels.length * .006) return State.CAUGHT;
+        if (shadow > pixels.length * .025) return State.SEEN_ONLY;
+        return State.UNKNOWN;
     }
 
     static boolean duplicate(int[] previous, int[] current) {

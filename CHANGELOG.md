@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added four-column aqua grid recognition alongside the three-column preview. The scanner checks number alignment and distinguishes pale sprites, tinted silhouettes and centered number labels. Added synthetic regression tests.
+
 - Added an Android-only, read-only scan preview with local frame sampling, duplicate filtering, bundled OCR and provisional tile estimates. The APK grows to about 44 MiB.
 - Added JVM tests for label matching, duplicate frames, synthetic tiles and conflicting observations. The scanner branch runs these tests in CI.
 
