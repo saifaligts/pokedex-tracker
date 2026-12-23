@@ -24,14 +24,19 @@ progress{width:100%;accent-color:#6ce6bf}nav{margin-top:14px}select{flex:1}input
 #cards small{font-weight:400;font-size:13px}
 #detail{font-size:14px;line-height:1.5}
 #message:not(:empty){margin:10px 0}
+#release{background:#215550;color:white;border:1px solid #60968e;font-size:15px;padding:9px;width:100%;margin-bottom:10px}
+#asof{color:#b5e6da;font-size:12px}
 </style>
 <div id="tracker"><header><h1>pokedex-tracker</h1><div><button id="backup">Backup</button> <button id="add">Import</button></div></header>
-<section><span id="scope"></span><strong id="total"></strong><progress id="bar"></progress><div id="detail"></div></section>
+<section><select id="release" aria-label="Species release status">
+<option value="">Full catalogue</option><option value="released">Released only</option>
+<option value="unreleased">Unreleased only</option><option value="unknown">Release unknown</option>
+</select><span id="scope"></span><strong id="total"></strong><progress id="bar"></progress><div id="detail"></div><small id="asof"></small></section>
 <button id="scan" style="width:100%;margin-top:12px" hidden>Scan screenshot or recording</button>
 <nav id="views" aria-label="View"><button id="entries">Collection</button><button id="regions">Regions</button></nav>
 <div id="message" role="status"></div>
 <div id="dashboard" hidden>
-<small>Full catalogue, including unreleased species. Unrecorded IDs have no saved entry. Tap a region to see saved entries.</small>
+<small>Unrecorded IDs have no saved entry. Tap a region to see saved entries.</small>
 <div id="cards"></div></div>
 <div id="collection"><nav><select id="region" aria-label="Region"></select><select id="filter" aria-label="Status"><option value="">All entries</option><option value="missing">Missing</option><option value="seen_only">Seen only</option><option value="unseen">Unseen</option><option value="caught">Caught</option></select></nav>
 <input id="query" type="search" placeholder="Search name or number" aria-label="Search">
@@ -46,4 +51,4 @@ progress{width:100%;accent-color:#6ce6bf}nav{margin-top:14px}select{flex:1}input
 <select id="subset" aria-label="Review filter"><option value="">All estimates</option><option value="missing">Missing</option><option value="skip">Skipped</option><option value="caught">Caught</option></select>
 <small id="scanError" role="alert"></small></div>
 <div id="estimates"></div></div></div>
-<script src="species.js"></script><script src="model.js"></script><script src="ui.js"></script></html>
+<script src="releases.js"></script><script src="species.js"></script><script src="model.js"></script><script src="ui.js"></script></html>

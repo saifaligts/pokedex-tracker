@@ -12,11 +12,17 @@ Choose Import once per regional JSON file. Each file must contain an entries arr
 
 Choose **Regions** to compare caught counts by region. Tap a card to filter the collection. **Unrecorded** means no saved entry exists. **Unknown** means the saved entry has no sighting information. The Missing filter lists saved uncaught entries only. The catalogue groups Meltan and Melmetal under Unknown unless imported with another region. Imported region names take precedence.
 
+## Release filters
+
+The selector above the progress bar applies to both Collection and Regions. **Released only** counts species that have debuted at least once, including past limited events. It does not predict current availability. **Unreleased only** also lists unrecorded species for reference. These rows are read-only and excluded from Missing and backups. **Release unknown** covers imported IDs beyond the snapshot. Full catalogue remains the default. A stored catch never changes when the snapshot changes.
+
+The offline snapshot dated 2026-12-23 covers National IDs 1–1025. It uses the [One More Catch species list](https://www.onemorecatch.site/pokemon-go-missing-unreleased-unavailable/) and [Bulbapedia debut timeline](https://bulbapedia.bulbagarden.net/wiki/List_of_Pok%C3%A9mon_by_availability_%28GO%29). Three announced 2027 debuts remain unreleased. Forms and costumes are outside this classification. To refresh, verify actual debuts, update the ID set, coverage and date in `releases.js`, and revise the snapshot tests. No automatic network refresh occurs.
+
 ## Scan a screenshot or recording on Android
 
 Tap **Scan screenshot or recording** and select a local portrait screenshot or video. Keep the app open. Review the detected species and use the dropdowns to correct or skip estimates. **Missing** includes seen-only and unseen estimates. Unknown, conflicting and unsupported results are skipped by default. IDs outside the scan are untouched.
 
-Tap **Save** to merge selected entries, or **Discard** to leave the collection unchanged. A scan cannot reverse an existing catch or sighting. Use manual editing for intentional corrections. The app stores collection entries only. English names for National IDs 1–1025 come from [PokéAPI species data](https://github.com/PokeAPI/pokeapi/blob/master/data/v2/csv/pokemon_species_names.csv) bundled for offline lookup. Existing names and regions take precedence. The catalogue does not determine Pokémon GO release status.
+Tap **Save** to merge selected entries, or **Discard** to leave the collection unchanged. A scan cannot reverse an existing catch or sighting. Use manual editing for intentional corrections. The app stores collection entries only. English names for National IDs 1–1025 come from [PokéAPI species data](https://github.com/PokeAPI/pokeapi/blob/master/data/v2/csv/pokemon_species_names.csv) bundled for offline lookup. Existing names and regions take precedence. Release status is maintained separately from collection data.
 
 Use portrait recordings with the standard Pokémon tab selected. The scanner supports two layouts.
 

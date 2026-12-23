@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added offline species release filters and regional totals using the 2026-12-23 snapshot. Unreleased catalogue entries can be browsed without importing them.
+
 - Added a regional dashboard with catalogue completion and separate counts for sightings, unseen tiles, unknown sightings and unrecorded IDs. Select a region to view its saved entries.
 
 - Added screenshot recognition and editable review for both media types. Users can save selected IDs directly into an empty or existing collection. Unknown and conflicting estimates default to Skip.

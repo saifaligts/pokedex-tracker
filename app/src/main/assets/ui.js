@@ -7,6 +7,9 @@ function save(next) {
   render();
 }
 const catalogue = speciesNames.map((_,i) => species(i+1));
+const releaseNames = {released:'Released',unreleased:'Unreleased',unknown:'Release unknown'};
+el('asof').textContent = 'Species debuts · '+Releases.date+' · Includes past events';
+el('release').onchange = render;
 function breakdown(stats) {
   return stats.seen_only+' seen only · '+stats.unseen+' unseen · '+stats.unknown+' unknown · '+stats.unrecorded+' unrecorded';
 }
@@ -25,17 +28,19 @@ el('entries').onclick = () => showView(false);
 function render(){
   const dashboard = !el('dashboard').hidden;
   const region = dashboard ? '' : el('region').value;
-  const groups = Dex.progress(rows,catalogue);
+  const mode = el('release').value;
+  const include = r => !mode || Releases.status(r.dex_id)===mode;
+  const groups = Dex.progress(rows,catalogue,include);
   const stats = groups.get(region);
   el('entries').setAttribute('aria-pressed',String(!dashboard));
   el('regions').setAttribute('aria-pressed',String(dashboard));
   el('region').replaceChildren(...Array.from(groups.keys(),v=>new Option(v || 'All regions',v)));
   el('region').value=region;
-  el('scope').textContent = region || 'Full catalogue';
+  el('scope').textContent = region || 'All regions';
   el('total').textContent = stats.caught+' / '+stats.total+' caught';
-  el('bar').max=stats.total;
+  el('bar').max=stats.total || 1;
   el('bar').value=stats.caught;
-  el('detail').textContent = (100*stats.caught/stats.total).toFixed(1)+'% · '+breakdown(stats);
+  el('detail').textContent = stats.total ? (100*stats.caught/stats.total).toFixed(1)+'% · '+breakdown(stats) : 'No species match this release filter.';
   if (dashboard) {
     const cards = el('cards');
     cards.replaceChildren();
@@ -45,25 +50,33 @@ function render(){
       const counts=document.createElement('b'), bar=document.createElement('progress'), note=document.createElement('small');
       counts.textContent=g.caught+' / '+g.total;
       title.append(name,counts);
-      bar.max=g.total;
+      bar.max=g.total || 1;
       bar.value=g.caught;
-      note.textContent=breakdown(g);
+      note.textContent=g.total ? breakdown(g) : 'No matching species';
       card.append(title,bar,note);
       card.onclick=()=>showView(false,name);
       cards.append(card);
     }
     return;
   }
-  const all=Dex.select(rows,region,'','');
+  // Expose unreleased species even before a scan, without fabricating collection rows.
+  const source = mode==='unreleased' ? Dex.overlay(rows,catalogue) : rows;
+  const all=Dex.select(source.filter(include),region,'','');
   const list=el('list');
   list.replaceChildren();
-  const subset=Dex.select(all,'',el('filter').value,el('query').value.trim());
+  const subset=Dex.select(el('filter').value ? all.filter(r=>r.status) : all,'',el('filter').value,el('query').value.trim());
   if (!subset.length) list.textContent=all.length ? 'No matching entries.' : 'No saved entries here. Scan or import to begin.';
   for(const r of subset){
     const article=document.createElement('article'), label=document.createElement('div'), note=document.createElement('small'), button=document.createElement('button');
     label.textContent='#'+String(r.dex_id).padStart(4,'0')+'  '+r.name;
-    note.textContent=r.region+(!r.caught && r.evolve_from ? ' · '+r.evolve_from+' · '+r.requirement+' · '+r.standard_candy+' candy':'');
+    note.textContent=r.region+' · '+releaseNames[Releases.status(r.dex_id)]+(!r.caught && r.evolve_from ? ' · '+r.evolve_from+' · '+r.requirement+' · '+r.standard_candy+' candy':'');
     label.append(note);
+    if (!r.status) {
+      note.textContent += ' · Unrecorded';
+      article.append(label);
+      list.append(article);
+      continue;
+    }
     button.textContent={caught:'Caught',seen_only:'Seen only',unseen:'Unseen',unknown:'Unknown'}[r.status];
     button.onclick=()=>{
       const status={unseen:'seen_only',seen_only:'caught',caught:'unseen',unknown:'seen_only'}[r.status];
@@ -125,7 +138,7 @@ function reviewScan(report) {
       const name = '#'+String(r.dex_id).padStart(4,'0')+' '+(r.identity?.name || 'Unsupported ID');
       label.textContent = name;
       const note = document.createElement('small');
-      note.textContent = (r.identity?.region || 'Unknown')+' · '+(labels[r.status] || r.status)+
+      note.textContent = (r.identity?.region || 'Unknown')+' · '+releaseNames[Releases.status(r.dex_id)]+' · '+(labels[r.status] || r.status)+
         ' · '+r.samples+'× at '+(r.ms/1000).toFixed(1)+'s';
       if (r.identity?.status) note.textContent += ' · Saved '+(labels[r.identity.status] || 'unknown');
       label.append(note);

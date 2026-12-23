@@ -92,3 +92,28 @@ test('custom imported regions retain their IDs without counting twice',()=>{
   assert.equal(groups.get('A').caught,1);
   assert.equal(groups.get('B').seen_only,1);
 });
+
+const releases = require('../app/src/main/assets/releases');
+test('dated release snapshot distinguishes planned debuts and unknown IDs',()=>{
+  const catalogue = Array.from({length:1025},(_,i)=>species(i+1));
+  const groups = Dex.progress([],catalogue,r=>releases.status(r.dex_id)==='unreleased');
+  assert.equal(groups.get('').total,65);
+  assert.equal(groups.get('Kanto').total,0);
+  assert.equal(groups.get('Sinnoh').total,3);
+  assert.equal(groups.get('Paldea').total,42);
+  assert.equal(releases.status(746),'unreleased');
+  assert.equal(releases.status(771),'released');
+  for(const id of [null,0,1.5,1026]) assert.equal(releases.status(id),'unknown');
+});
+test('release filters preserve progress even if a saved catch contradicts the snapshot',()=>{
+  const catalogue = [species(1),species(489),species(493)];
+  const saved = Dex.merge([],{entries:[{...species(489),caught:true},{...a,dex_id:1200}]});
+  const before = JSON.stringify(saved);
+  const stats = status => Dex.progress(saved,catalogue,r=>releases.status(r.dex_id)===status).get('');
+  assert.equal(stats('released').total,1);
+  assert.equal(stats('released').caught,0);
+  assert.equal(stats('unreleased').caught,1);
+  assert.equal(stats('unreleased').unrecorded,1);
+  assert.equal(stats('unknown').caught,1);
+  assert.equal(JSON.stringify(saved),before);
+});

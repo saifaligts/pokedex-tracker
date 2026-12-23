@@ -40,14 +40,20 @@ const Dex = {
     if (!entries.length) throw Error('Select at least one entry.');
     return this.merge(current, {entries});
   },
-  progress(rows, catalogue) {
+  overlay(rows, catalogue) {
     // Overlay saved identities without adding unobserved IDs to storage or backups.
     const byId = new Map(catalogue.map(r => [r.dex_id,r]));
     for (const row of rows) byId.set(row.dex_id,row);
+    return [...byId.values()];
+  },
+  progress(rows, catalogue, include = () => true) {
     const groups = new Map();
-    for (const {region,status} of byId.values()) {
+    for (const entry of this.overlay(rows,catalogue)) {
+      const {region,status} = entry;
+      const included = include(entry);
       for (const key of ['',region]) {
         if (!groups.has(key)) groups.set(key,{total:0,caught:0,seen_only:0,unseen:0,unknown:0,unrecorded:0});
+        if (!included) continue;
         const group = groups.get(key);
         group.total++;
         group[status || 'unrecorded']++;

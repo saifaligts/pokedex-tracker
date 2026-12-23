@@ -4,7 +4,7 @@
 
 1. **Scan and review** — screenshot and recording imports now support individual corrections, skipping and explicit save. Continue testing diverse captures.
 2. **Regional completion** — Implemented full-catalogue progress from Kanto through Paldea. Saved statuses and unrecorded IDs are shown separately.
-3. **Release status** — add a dated offline catalogue with released, unreleased and unknown flags before calculating attainable totals.
+3. **Release status** — Implemented dated offline release filters for collection and regional totals. Keep the snapshot current with verified species debuts.
 4. **Backups** — address restore size limits, then add CSV import/export alongside JSON and verify round trips.
 5. **History** — record approved import differences and compare regional snapshots.
 6. **Missing list** — add acquisition methods with source dates and unknown values.
