@@ -6,7 +6,11 @@ An offline Android Pokédex checklist with a browser preview. Java hosts a bundl
 
 Open the project folder. In its terminal run `python3 -m http.server 8080 --bind 127.0.0.1 --directory app/src/main/assets` and visit http://127.0.0.1:8080. On Windows use py instead of python3.
 
-Choose Import once per regional JSON file. Each file must contain an entries array with dex_id (positive integer), name, region and caught (boolean). Optional fields include seen, evolve_from, requirement and standard_candy. Totals cover only imported entries. Filter by region or status. Tap a status and confirm to cycle through states. A new import retains existing catches. Export Backup before clearing storage or changing devices. Backups contain entries, excluding regional header totals. Browser and Android storage are independent. Android also supports reviewed scan imports.
+Choose Import once per regional JSON file. Each file must contain an entries array with dex_id (positive integer), name, region and caught (boolean). Optional fields include seen, evolve_from, requirement and standard_candy. Progress uses the full catalogue, including unreleased species. The collection list and backups include only saved entries. Filter by region or status. Tap a status and confirm to cycle through states. A new import retains existing catches. Export Backup before clearing storage or changing devices. Backups contain entries, excluding regional header totals. Browser and Android storage are independent. Android also supports reviewed scan imports.
+
+## Regional progress
+
+Choose **Regions** to compare caught counts by region. Tap a card to filter the collection. **Unrecorded** means no saved entry exists. **Unknown** means the saved entry has no sighting information. The Missing filter lists saved uncaught entries only. The catalogue groups Meltan and Melmetal under Unknown unless imported with another region. Imported region names take precedence.
 
 ## Scan a screenshot or recording on Android
 
@@ -43,7 +47,7 @@ For a manual check, use a fresh browser profile. Save this synthetic example as 
 ]}
 ```
 
-Expect 1/3 caught, two missing, one seen only and one unknown. Change Sample to caught, reload and reimport the original. Expect 2/3 caught. Export Backup and import it in another empty profile to check restoration. Repeat on a test Android device to exercise the document picker. Stop the preview with Ctrl+C.
+Select the Test region and expect 1/3 caught, two missing, one seen only and one unknown. Change Sample to caught, reload and reimport the original. Select Test again and expect 2/3 caught. Export Backup and import it in another empty profile to check restoration. Repeat on a test Android device to exercise the document picker. Stop the preview with Ctrl+C.
 
 ## Build on macOS
 

@@ -6,20 +6,59 @@ function save(next) {
   rows=next;
   render();
 }
+const catalogue = speciesNames.map((_,i) => species(i+1));
+function breakdown(stats) {
+  return stats.seen_only+' seen only · '+stats.unseen+' unseen · '+stats.unknown+' unknown · '+stats.unrecorded+' unrecorded';
+}
+function showView(dashboard, region='') {
+  el('dashboard').hidden = !dashboard;
+  el('collection').hidden = dashboard;
+  if (!dashboard) {
+    el('region').value = region;
+    el('filter').value = el('query').value = '';
+  }
+  render();
+  window.scrollTo(0,0);
+}
+el('regions').onclick = () => showView(true);
+el('entries').onclick = () => showView(false);
 function render(){
-  const region = el('region').value;
-  el('region').replaceChildren(new Option('All regions',''), ...[...new Set(rows.map(r=>r.region))].map(v=>new Option(v,v)));
+  const dashboard = !el('dashboard').hidden;
+  const region = dashboard ? '' : el('region').value;
+  const groups = Dex.progress(rows,catalogue);
+  const stats = groups.get(region);
+  el('entries').setAttribute('aria-pressed',String(!dashboard));
+  el('regions').setAttribute('aria-pressed',String(dashboard));
+  el('region').replaceChildren(...Array.from(groups.keys(),v=>new Option(v || 'All regions',v)));
   el('region').value=region;
+  el('scope').textContent = region || 'Full catalogue';
+  el('total').textContent = stats.caught+' / '+stats.total+' caught';
+  el('bar').max=stats.total;
+  el('bar').value=stats.caught;
+  el('detail').textContent = (100*stats.caught/stats.total).toFixed(1)+'% · '+breakdown(stats);
+  if (dashboard) {
+    const cards = el('cards');
+    cards.replaceChildren();
+    for (const [name,g] of groups) {
+      if (!name) continue;
+      const card=document.createElement('button'), title=document.createElement('span');
+      const counts=document.createElement('b'), bar=document.createElement('progress'), note=document.createElement('small');
+      counts.textContent=g.caught+' / '+g.total;
+      title.append(name,counts);
+      bar.max=g.total;
+      bar.value=g.caught;
+      note.textContent=breakdown(g);
+      card.append(title,bar,note);
+      card.onclick=()=>showView(false,name);
+      cards.append(card);
+    }
+    return;
+  }
   const all=Dex.select(rows,region,'','');
-  const n=all.filter(r=>r.caught).length;
-  el('total').textContent=n+' / '+all.length+' caught';
-  el('bar').max=all.length||1;
-  el('bar').value=n;
-  el('detail').textContent=all.length ? (100*n/all.length).toFixed(1)+'% of imported entries · '+(all.length-n)+' missing' : 'Scan a Pokédex or import regional JSON to start.';
   const list=el('list');
   list.replaceChildren();
   const subset=Dex.select(all,'',el('filter').value,el('query').value.trim());
-  if(rows.length && !subset.length) list.textContent='No matching entries.';
+  if (!subset.length) list.textContent=all.length ? 'No matching entries.' : 'No saved entries here. Scan or import to begin.';
   for(const r of subset){
     const article=document.createElement('article'), label=document.createElement('div'), note=document.createElement('small'), button=document.createElement('button');
     label.textContent='#'+String(r.dex_id).padStart(4,'0')+'  '+r.name;

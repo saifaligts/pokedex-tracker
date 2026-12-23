@@ -40,6 +40,21 @@ const Dex = {
     if (!entries.length) throw Error('Select at least one entry.');
     return this.merge(current, {entries});
   },
+  progress(rows, catalogue) {
+    // Overlay saved identities without adding unobserved IDs to storage or backups.
+    const byId = new Map(catalogue.map(r => [r.dex_id,r]));
+    for (const row of rows) byId.set(row.dex_id,row);
+    const groups = new Map();
+    for (const {region,status} of byId.values()) {
+      for (const key of ['',region]) {
+        if (!groups.has(key)) groups.set(key,{total:0,caught:0,seen_only:0,unseen:0,unknown:0,unrecorded:0});
+        const group = groups.get(key);
+        group.total++;
+        group[status || 'unrecorded']++;
+      }
+    }
+    return groups;
+  },
   select(rows, region, filter, query) {
     return rows.filter(r => (!region || r.region===region) &&
       (!filter || (filter==='missing' ? !r.caught : r.status===filter)) &&

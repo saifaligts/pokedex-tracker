@@ -71,3 +71,24 @@ test('scan edits retain imported names, catches, sightings and metadata',()=>{
   assert.equal(saved[1].name,b.name);
   assert.deepEqual(current,rows.map((r,i)=>i?r:{...r,shiny:true}));
 });
+
+test('catalogue progress distinguishes unsaved IDs from every saved state',()=>{
+  const catalogue = Array.from({length:1025},(_,i)=>species(i+1));
+  const saved = Dex.merge([], {entries:[{...species(1),caught:true},
+    {...species(2),caught:false,seen:true},{...species(3),caught:false,seen:false},
+    {...species(4),caught:false}]});
+  const groups = Dex.progress(saved,catalogue);
+  assert.deepEqual(groups.get('Kanto'),{total:151,caught:1,seen_only:1,unseen:1,unknown:1,unrecorded:147});
+  assert.equal(groups.get('').unrecorded,1021);
+  assert.equal(groups.get('Johto').unrecorded,100);
+  assert.equal(groups.get('Paldea').total,120);
+  assert.equal(saved.length,4);
+  assert.equal(catalogue[0].status,undefined);
+});
+test('custom imported regions retain their IDs without counting twice',()=>{
+  const groups = Dex.progress(rows,[species(1),species(2),species(3)]);
+  assert.equal(groups.get('').total,3);
+  assert.equal(groups.get('Kanto').total,1);
+  assert.equal(groups.get('A').caught,1);
+  assert.equal(groups.get('B').seen_only,1);
+});

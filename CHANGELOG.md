@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added a regional dashboard with catalogue completion and separate counts for sightings, unseen tiles, unknown sightings and unrecorded IDs. Select a region to view its saved entries.
+
 - Added screenshot recognition and editable review for both media types. Users can save selected IDs directly into an empty or existing collection. Unknown and conflicting estimates default to Skip.
 - Bundled English species names and region lookup for 1–1025. Added tests for scan merges, corrections, duplicate imports and retained metadata.
 
