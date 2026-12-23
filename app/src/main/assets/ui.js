@@ -161,6 +161,21 @@ el('file').onchange=async e=>{
   } catch(err) { hint('Cannot read file. Choose UTF-8 JSON or CSV up to 16 MiB.'); }
   finally { e.target.value=''; }
 };
+el('clearData').onclick=()=>{
+  if (!confirm('Permanently clear all collection entries, progress history and repair undo on this device? Exported files are kept.')) return;
+  try {
+    Backup.clearData(localStorage,baseline,ProgressHistory.key);
+  } catch (error) {
+    return hint('Clear could not finish. '+error.message);
+  }
+  rows=[];
+  baseline=null;
+  storageLocked=false;
+  el('undo').hidden=el('formats').hidden=true;
+  el('clearData').closest('details').open=false;
+  showView(false);
+  hint('Tracker data cleared.');
+};
 el('backup').onclick=()=>{
   if(!rows.length) return hint('Import entries before backing up.');
   el('formats').hidden=!el('formats').hidden;

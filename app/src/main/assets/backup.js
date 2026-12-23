@@ -152,6 +152,12 @@ const Backup = (() => {
       throw error;
     }
   }
-  return {checkSize,encode,preview,commit,replaceRegion,undoKey};
+  function clearData(storage, baseline, historyKey) {
+    if (storage.getItem('dex1') !== baseline) throw Error('Collection changed. Reload before clearing.');
+    storage.removeItem(historyKey);
+    storage.removeItem(undoKey);
+    storage.removeItem('dex1');
+  }
+  return {clearData,checkSize,encode,preview,commit,replaceRegion,undoKey};
 })();
 if (typeof module !== 'undefined') module.exports = Backup;

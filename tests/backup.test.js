@@ -71,3 +71,14 @@ test('an imported unreleased catch is unseen in the tracker but survives both ba
     assert.equal(Dex.select(restored,'','caught','').length,0);
   }
 });
+
+test('clear checks for newer collection data and removes only tracker records',()=>{
+  const history=require('../app/src/main/assets/history');
+  const values=new Map([['dex1','saved'],[history.key,'history'],[Backup.undoKey,'undo'],['other','keep']]);
+  const storage={getItem:k=>values.get(k)??null,removeItem:k=>values.delete(k)};
+  assert.throws(()=>Backup.clearData(storage,'stale',history.key),/changed/);
+  assert.equal(values.size,4);
+  Backup.clearData(storage,'saved',history.key);
+  assert.deepEqual([...values],[['other','keep']]);
+  Backup.clearData(storage,null,history.key);
+});

@@ -49,6 +49,6 @@ const ProgressHistory = (() => {
     }
     return {previous,current,changes:changes.sort((x,y)=>x.id-y.id)};
   }
-  return {read,record,compare};
+  return {key,read,record,compare};
 })();
 if (typeof module !== 'undefined') module.exports = ProgressHistory;
