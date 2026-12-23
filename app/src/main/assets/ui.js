@@ -70,7 +70,9 @@ function render(){
     return;
   }
   // Expose unreleased species even before a scan, without fabricating collection rows.
-  const source = mode==='unreleased' ? Dex.overlay(rows,catalogue) : rows;
+  const filter = el('filter').value;
+  const browse = filter==='unseen' || (mode==='unreleased' && !filter);
+  const source = browse ? Dex.overlay(rows,catalogue) : rows;
   const all=Dex.select(source.filter(include),region,'','');
   const list=el('list');
   list.replaceChildren();
@@ -81,9 +83,10 @@ function render(){
     label.textContent='#'+String(r.dex_id).padStart(4,'0')+'  '+r.name;
     note.textContent=r.region+' · '+releaseNames[Releases.status(r.dex_id)]+(!r.caught && r.evolve_from ? ' · '+r.evolve_from+' · '+r.requirement+' · '+r.standard_candy+' candy':'');
     label.append(note);
-    if (!r.status) {
-      note.textContent += ' · Unrecorded';
-      article.append(label);
+    if (Releases.status(r.dex_id)==='unreleased') {
+      button.disabled=true;
+      button.textContent='Unseen';
+      article.append(label,button);
       list.append(article);
       continue;
     }
@@ -228,7 +231,8 @@ function reviewScan(report) {
         menu.setAttribute('aria-label',name);
         for (const key of ['caught','seen_only','unseen','skip']) {
           const option = new Option(labels[key],key);
-          option.disabled = !replace && ((key==='unseen' && r.identity?.seen) || (key==='seen_only' && r.identity?.caught));
+          option.disabled = (Releases.status(r.dex_id)==='unreleased' && !['skip','unseen'].includes(key)) ||
+            !replace && ((key==='unseen' && r.identity?.seen) || (key==='seen_only' && r.identity?.caught));
           menu.add(option);
         }
         menu.value = r.choice;

@@ -61,3 +61,13 @@ test('files above the old Android cap round trip and oversized exports are block
   }
   assert.throws(()=>Backup.encode([{...rows[0],notes:'x'.repeat(16*1024*1024)}],'json'),/16 MiB/);
 });
+
+test('an imported unreleased catch is unseen in the tracker but survives both backups',()=>{
+  const original = Dex.merge([],{entries:[{...row,dex_id:489,caught:true,shiny:true}]});
+  for (const format of ['json','csv']) {
+    const restored = Backup.preview([],Backup.encode(original,format),Dex).next;
+    assert.deepEqual(restored,original);
+    assert.equal(Dex.select(restored,'','unseen','')[0].status,'unseen');
+    assert.equal(Dex.select(restored,'','caught','').length,0);
+  }
+});

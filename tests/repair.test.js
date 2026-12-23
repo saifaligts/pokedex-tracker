@@ -60,3 +60,22 @@ test('quota or stale storage blocks repairs without losing the previous undo cop
     assert.equal(db.getItem(Backup.undoKey),'older');
   }
 });
+
+test('unreleased species stay unseen through scans, compare and region repair',()=>{
+  const species = require('../app/src/main/assets/species');
+  const current = Dex.merge([],{entries:[{...species(489),caught:true,shiny:true}]});
+  const observations = [489,490,493].map((dex_id,i)=>({dex_id,status:['caught','seen_only','conflict'][i]}));
+  const estimates = Dex.scanRows(current,observations,species);
+  assert.ok(estimates.every(r=>r.status==='unseen' && r.choice==='unseen'));
+  assert.equal(Dex.compareScan(current,estimates,'Sinnoh').different.length,2);
+  assert.equal(Dex.compareScan(current,[],'Sinnoh').missed[0].status,'unseen');
+  const forced = estimates.map(r=>({...r,choice:'caught'}));
+  for (const next of [Dex.applyScan(current,forced),Dex.repairPlan(current,forced,'Sinnoh').next]) {
+    assert.equal(Dex.select(next,'','caught','').length,0);
+    assert.equal(Dex.select(next,'','unseen','').length,3);
+    assert.ok(Dex.select(next,'','','').every(r=>!r.seen && !r.caught));
+    assert.equal(next[0].caught,true);
+    assert.equal(next[0].shiny,true);
+    assert.equal(next[1].caught,false);
+  }
+});

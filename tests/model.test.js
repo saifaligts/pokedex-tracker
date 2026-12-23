@@ -23,8 +23,11 @@ test('two regional imports with 258 synthetic records',()=>{
   const data=Dex.merge(Dex.merge([],region(1,151,'A')),region(387,493,'B'));
   assert.equal(Dex.select(data,'','caught','').length,246);
   assert.equal(Dex.select(data,'B','missing','').length,12);
-  assert.equal(Dex.select(data,'B','seen_only','').length,8);
-  assert.equal(Dex.select(data,'B','unseen','').length,4);
+  // The fixture reports a sighting for unreleased #489. Preserve it only in storage.
+  assert.equal(data.filter(r=>r.status==='seen_only').length,8);
+  assert.equal(data.filter(r=>r.status==='unseen').length,4);
+  assert.equal(Dex.select(data,'B','seen_only','').length,7);
+  assert.equal(Dex.select(data,'B','unseen','').length,5);
 });
 
 test('absent sighting evidence stays unknown across backup and restore',()=>{
@@ -79,7 +82,8 @@ test('catalogue progress distinguishes unsaved IDs from every saved state',()=>{
     {...species(4),caught:false}]});
   const groups = Dex.progress(saved,catalogue);
   assert.deepEqual(groups.get('Kanto'),{total:151,caught:1,seen_only:1,unseen:1,unknown:1,unrecorded:147});
-  assert.equal(groups.get('').unrecorded,1021);
+  assert.equal(groups.get('').unrecorded,956);
+  assert.equal(groups.get('').unseen,66);
   assert.equal(groups.get('Johto').unrecorded,100);
   assert.equal(groups.get('Paldea').total,120);
   assert.equal(saved.length,4);
@@ -112,8 +116,9 @@ test('release filters preserve progress even if a saved catch contradicts the sn
   const stats = status => Dex.progress(saved,catalogue,r=>releases.status(r.dex_id)===status).get('');
   assert.equal(stats('released').total,1);
   assert.equal(stats('released').caught,0);
-  assert.equal(stats('unreleased').caught,1);
-  assert.equal(stats('unreleased').unrecorded,1);
+  assert.equal(stats('unreleased').caught,0);
+  assert.equal(stats('unreleased').unseen,2);
+  assert.equal(stats('unreleased').unrecorded,0);
   assert.equal(stats('unknown').caught,1);
   assert.equal(JSON.stringify(saved),before);
 });

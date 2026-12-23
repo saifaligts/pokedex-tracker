@@ -1,4 +1,10 @@
+const releaseTable = typeof module !== 'undefined' ? require('./releases') : Releases;
 const Dex = {
+  // Project status without erasing saved evidence when the catalogue changes.
+  effective(row) {
+    if (releaseTable.status(row.dex_id) !== 'unreleased') return row;
+    return {...row, caught:false, seen:false, status:'unseen'};
+  },
   merge(current, input) {
     if (!Array.isArray(input?.entries) || !input.entries.length) throw Error('Choose a nonempty Pokédex JSON or CSV file.');
     const map = new Map(current.map(r => [r.dex_id, r]));
@@ -30,11 +36,12 @@ const Dex = {
   scanRows(current, observations, lookup) {
     const saved = new Map(current.map(r => [r.dex_id,r]));
     const rank = ['unknown','unseen','seen_only','caught'];
-    return observations.map(o => {
+    return observations.map(observation => {
+      const o = this.effective(observation);
       const old = saved.get(o.dex_id);
-      const identity = old || lookup(o.dex_id);
+      const identity = old ? this.effective(old) : lookup(o.dex_id);
       const reliable = rank.indexOf(o.status) > 0;
-      const weaker = old && rank.indexOf(old.status) > rank.indexOf(o.status);
+      const weaker = old && rank.indexOf(identity.status) > rank.indexOf(o.status);
       return {...o, identity, choice:identity && reliable && !weaker ? o.status : 'skip'};
     });
   },
@@ -43,7 +50,7 @@ const Dex = {
       if (!identity || !['caught','seen_only','unseen'].includes(choice))
         throw Error('Check the selected entries.');
       const {dex_id,name,region} = identity;
-      return {dex_id,name,region,status:choice,caught:choice==='caught',seen:choice!=='unseen'};
+      return this.effective({dex_id,name,region,status:choice,caught:choice==='caught',seen:choice!=='unseen'});
     });
     if (!entries.length) throw Error('Select at least one entry.');
     return this.merge(current, {entries});
@@ -52,7 +59,7 @@ const Dex = {
     const saved = current.filter(r => !region || r.region === region);
     const selected = review.filter(r => !region || r.identity?.region === region);
     const observed = new Set(selected.map(r=>r.dex_id));
-    const missed = saved.filter(r=>!observed.has(r.dex_id));
+    const missed = saved.filter(r=>!observed.has(r.dex_id)).map(r=>this.effective(r));
     const different = selected.filter(r=>r.identity && r.identity.status !== r.status);
     return {selected, missed, different};
   },
@@ -69,8 +76,10 @@ const Dex = {
       if (before && (before.region !== region || before.name !== identity.name))
         throw Error('Collection changed. Scan again.');
       if (choice === 'skip' || choice === before?.status) continue;
+      // A repair must never destroy a saved registration hidden by the release rule.
+      if (before && releaseTable.status(dex_id)==='unreleased') continue;
       if (!['caught','seen_only','unseen'].includes(choice)) throw Error('Check the selected statuses.');
-      const after = {...(before || identity),status:choice,caught:choice==='caught',seen:choice!=='unseen'};
+      const after = this.effective({...(before || identity),status:choice,caught:choice==='caught',seen:choice!=='unseen'});
       changes.push({before,after});
       byId.set(dex_id,after);
     }
@@ -102,7 +111,7 @@ const Dex = {
     // Overlay saved identities without adding unobserved IDs to storage or backups.
     const byId = new Map(catalogue.map(r => [r.dex_id,r]));
     for (const row of rows) byId.set(row.dex_id,row);
-    return [...byId.values()];
+    return [...byId.values()].map(r=>this.effective(r));
   },
   progress(rows, catalogue, include = () => true) {
     const groups = new Map();
@@ -120,7 +129,7 @@ const Dex = {
     return groups;
   },
   select(rows, region, filter, query) {
-    return rows.filter(r => (!region || r.region===region) &&
+    return rows.map(r=>this.effective(r)).filter(r => (!region || r.region===region) &&
       (!filter || (filter==='missing' ? !r.caught : r.status===filter)) &&
       (r.name.toLowerCase().includes(query.toLowerCase()) || String(r.dex_id).padStart(4,'0').includes(query)));
   }
