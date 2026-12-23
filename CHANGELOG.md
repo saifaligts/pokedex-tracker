@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.1.0-beta.2 — 2026-12-23
+
 - Always count unreleased species as Unseen in regional progress, filters, scan review and repairs. Preserve prior registrations in backups and lock manual status changes until release.
 
 - Added Collection Repair Mode to scan review. Compare saved and scanned statuses, merge without downgrades, or confirm corrections in one region. Skipped and unscanned entries stay unchanged. One local undo copy protects the latest repair.
