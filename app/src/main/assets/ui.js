@@ -1,8 +1,18 @@
 const el = id => document.getElementById(id);
 const hint = text => el('message').textContent=text;
-let rows = JSON.parse(localStorage.getItem('dex1') || '[]');
+let rows = [], baseline, storageLocked = false;
+try {
+  baseline = localStorage.getItem('dex1');
+  const stored = JSON.parse(baseline ?? '[]');
+  if (!Array.isArray(stored)) throw Error();
+  if (stored.length) rows = Dex.merge([],{entries:stored});
+} catch {
+  storageLocked = true;
+  hint('Saved collection could not be read. Writes blocked to protect existing data.');
+}
 function save(next) {
-  localStorage.setItem('dex1',JSON.stringify(next));
+  if (storageLocked) throw Error('Saved data needs recovery. No changes saved.');
+  baseline = Backup.commit(localStorage,next,baseline);
   rows=next;
   render();
 }
@@ -81,31 +91,52 @@ function render(){
     button.onclick=()=>{
       const status={unseen:'seen_only',seen_only:'caught',caught:'unseen',unknown:'seen_only'}[r.status];
       if(!confirm('Change '+r.name+' to '+status.replace('_',' ')+'?')) return;
-      save(rows.map(x=>x===r?{...x,status,caught:status==='caught',seen:status!=='unseen'}:x));
+      try { save(rows.map(x=>x===r?{...x,status,caught:status==='caught',seen:status!=='unseen'}:x)); }
+      catch(e) { alert(e.message); }
     };
     article.append(label,button);list.append(article);
   }
 }
 function importText(text){
-  try{
-    const next=Dex.merge(rows,JSON.parse(text));
+  try {
+    const {next,added,updated,unchanged}=Backup.preview(rows,text,Dex);
+    if (!added && !updated) return hint('Already up to date. '+unchanged+' unchanged.');
+    if (!confirm('Merge into your collection?\n\n'+added+' new · '+updated+' updated · '+unchanged+' unchanged\n'+
+      next.length+' entries after import. Existing catches and sightings are kept.'))
+      return hint('Import canceled. No changes saved.');
     save(next);
     hint('Import complete. '+rows.length+' entries saved.');
-  }catch(e){hint(e.message)}
+  } catch(e) { hint(e instanceof SyntaxError ? 'Invalid JSON or CSV metadata. No changes saved.' : e.message); }
 }
 el('add').onclick=()=>window.Android ? Android.pick() : el('file').click();
 el('file').onchange=async e=>{
-  if(e.target.files.length) importText(await e.target.files[0].text());
-  e.target.value='';
+  const file=e.target.files[0];
+  if (!file) return;
+  try {
+    Backup.checkSize(file.size);
+    importText(new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer()));
+  } catch(err) { hint('Cannot read file. Choose UTF-8 JSON or CSV up to 16 MiB.'); }
+  finally { e.target.value=''; }
 };
 el('backup').onclick=()=>{
   if(!rows.length) return hint('Import entries before backing up.');
-  const json=JSON.stringify({entries:rows},null,2);
-  if(window.Android) return Android.exportJson(json);
-  const a=document.createElement('a');
-  a.href=URL.createObjectURL(new Blob([json],{type:'application/json'}));
-  a.download='DexBackup.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  el('formats').hidden=!el('formats').hidden;
 };
+for (const format of ['json','csv']) {
+  el(format).onclick=()=>{
+    try {
+      const text=Backup.encode(rows,format);
+      el('formats').hidden=true;
+      if(window.Android) return Android.exportBackup(text,format);
+      const a=document.createElement('a');
+      const type=format==='csv' ? 'text/csv;charset=utf-8' : 'application/json';
+      a.href=URL.createObjectURL(new Blob([text],{type}));
+      a.download='DexBackup.'+format;
+      a.click();
+      setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+    } catch(e) { hint(e.message); }
+  };
+}
 for(const id of ['region','filter','query']) el(id).oninput=render;
 render();
 

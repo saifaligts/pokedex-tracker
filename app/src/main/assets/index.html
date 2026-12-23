@@ -26,8 +26,13 @@ progress{width:100%;accent-color:#6ce6bf}nav{margin-top:14px}select{flex:1}input
 #message:not(:empty){margin:10px 0}
 #release{background:#215550;color:white;border:1px solid #60968e;font-size:15px;padding:9px;width:100%;margin-bottom:10px}
 #asof{color:#b5e6da;font-size:12px}
+#formats{padding:12px;background:white;border-radius:14px;margin-bottom:12px}
+#formats p{margin:0 0 10px}
 </style>
 <div id="tracker"><header><h1>pokedex-tracker</h1><div><button id="backup">Backup</button> <button id="add">Import</button></div></header>
+<div hidden id="formats"><p>Export all saved entries, including filtered rows.</p>
+<button id="json">JSON backup</button> <button id="csv">CSV backup</button>
+</div>
 <section><select id="release" aria-label="Species release status">
 <option value="">Full catalogue</option><option value="released">Released only</option>
 <option value="unreleased">Unreleased only</option><option value="unknown">Release unknown</option>
@@ -41,7 +46,7 @@ progress{width:100%;accent-color:#6ce6bf}nav{margin-top:14px}select{flex:1}input
 <div id="collection"><nav><select id="region" aria-label="Region"></select><select id="filter" aria-label="Status"><option value="">All entries</option><option value="missing">Missing</option><option value="seen_only">Seen only</option><option value="unseen">Unseen</option><option value="caught">Caught</option></select></nav>
 <input id="query" type="search" placeholder="Search name or number" aria-label="Search">
 <main id="list"></main></div>
-<input hidden id="file" type="file" accept=".json,application/json">
+<input hidden id="file" type="file" accept=".json,.csv,application/json,text/csv">
 </div>
 <div id="review" role="dialog" aria-modal="true" aria-label="Review scan" hidden>
 <div><div class="top">
@@ -51,4 +56,4 @@ progress{width:100%;accent-color:#6ce6bf}nav{margin-top:14px}select{flex:1}input
 <select id="subset" aria-label="Review filter"><option value="">All estimates</option><option value="missing">Missing</option><option value="skip">Skipped</option><option value="caught">Caught</option></select>
 <small id="scanError" role="alert"></small></div>
 <div id="estimates"></div></div></div>
-<script src="releases.js"></script><script src="species.js"></script><script src="model.js"></script><script src="ui.js"></script></html>
+<script src="releases.js"></script><script src="species.js"></script><script src="model.js"></script><script src="backup.js"></script><script src="ui.js"></script></html>

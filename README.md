@@ -6,13 +6,23 @@ An offline Android Pokédex checklist with a browser preview. Java hosts a bundl
 
 Download **Tracker-Plus** from a successful Android push run on `feature/collection-planner` or `main`. Extract the ZIP and install **Tracker-Plus.apk**. Use the latest signed build for updates.
 
-Older GitHub debug APKs used temporary keys. Android rejects updates signed by a different key. Tracker Plus uses a separate package so both apps can stay installed. In the old app tap **Backup**, save the JSON outside the app, then use **Import** in Tracker Plus. Verify counts and individual entries before retiring the old app. Storage is separate. Keep the original app and backup if import fails.
+Older GitHub debug APKs used temporary keys. Android rejects updates signed by a different key. Tracker Plus uses a separate package so both apps can stay installed. In the old app tap **Backup**, save the JSON outside the app, then use **Import** in Tracker Plus and confirm the merge. Verify counts and individual entries before retiring the old app. Storage is separate. Keep the original app and backup if import fails.
 
 ## Try it from VS Code
 
 Open the project folder. In its terminal run `python3 -m http.server 8080 --bind 127.0.0.1 --directory app/src/main/assets` and visit http://127.0.0.1:8080. On Windows use py instead of python3.
 
-Choose Import once per regional JSON file. Each file must contain an entries array with dex_id (positive integer), name, region and caught (boolean). Optional fields include seen, evolve_from, requirement and standard_candy. Progress uses the full catalogue, including unreleased species. The collection list and backups include only saved entries. Filter by region or status. Tap a status and confirm to cycle through states. A new import retains existing catches. Export Backup before clearing storage or changing devices. Backups contain entries, excluding regional header totals. Browser and Android storage are independent. Android also supports reviewed scan imports.
+Choose Import once per regional JSON file and confirm the preview. Each file must contain an entries array with dex_id (positive integer), name, region and caught (boolean). Optional fields include seen, evolve_from, requirement and standard_candy. Progress uses the full catalogue, including unreleased species. The collection list and backups include only saved entries. Filter by region or status. Tap a status and confirm to cycle through states. A new import retains existing catches. Export Backup before clearing storage or changing devices. Backups contain entries, excluding regional header totals. Browser and Android storage are independent. Android also supports reviewed scan imports.
+
+## Backup and restore
+
+Choose **Backup** and select **JSON backup** or **CSV backup**. Both include all saved entries, even when filters are active. Keep a separate copy before switching devices. JSON is recommended for archival use. The compact JSON keeps the original regional entries format.
+
+Choose **Import** and select a UTF-8 JSON or comma-separated CSV file. Check the counts of new, updated and unchanged entries before confirming. Cancel leaves the collection untouched. Restoring merges by dex_id, keeps unrelated entries, retains catches and sightings, fills blank metadata and preserves positive variant flags. A restore cannot undo a catch. Use the manual status control for corrections. Duplicate or conflicting IDs reject the entire file.
+
+CSV requires unique headers including dex_id, name, region and caught. Use true/false or 1/0 for flags. Leave unknown sightings blank. Quoted commas, newlines and escaped quotes are supported. Keep the _dex_extra_v1 column intact to preserve nulls, custom fields and nonstandard types. Exported text that might be interpreted as a formula is prefixed with an apostrophe that the importer removes. Avoid spreadsheet autoformatting when editing backups.
+
+Files are limited to 16 MiB per import or export. Available browser or WebView storage can be smaller. Failed storage writes leave the previous collection intact. If the app reports unreadable storage, keep the installation and its data intact for recovery. Reopen the app before retrying after a concurrent change.
 
 ## Regional progress
 

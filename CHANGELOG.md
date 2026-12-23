@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Added CSV backup and restore alongside compact regional-compatible JSON. Both formats preview the merge and retain existing registrations and metadata.
+- Raised the Android import limit to 16 MiB and applied the same file limit to exports and browser imports. Protected saved progress against stale writes, corrupt startup data and failed storage writes.
+
 - Added Tracker Plus as a separate, consistently signed Android package for upgrades. GitHub Actions checks the package ID, version and signing certificate. Older debug installs can transfer progress via JSON backup and import.
 
 - Added offline species release filters and regional totals using the 2026-12-23 snapshot. Unreleased catalogue entries can be browsed without importing them.

@@ -5,7 +5,7 @@
 1. **Scan and review** — screenshot and recording imports now support individual corrections, skipping and explicit save. Continue testing diverse captures.
 2. **Regional completion** — Implemented full-catalogue progress from Kanto through Paldea. Saved statuses and unrecorded IDs are shown separately.
 3. **Release status** — Implemented dated offline release filters for collection and regional totals. Keep the snapshot current with verified species debuts.
-4. **Backups** — address restore size limits, then add CSV import/export alongside JSON and verify round trips.
+4. **Backups** — Implemented JSON and CSV round trips, shared size limits and a merge preview. Continue testing device-specific quotas and interruption recovery.
 5. **History** — record approved import differences and compare regional snapshots.
 6. **Missing list** — add acquisition methods with source dates and unknown values.
 7. **Evolution recommendations** — match prerequisites to missing species and distinguish registration from current inventory.
@@ -35,8 +35,8 @@ Keep [setup-android](https://github.com/android-actions/setup-android) with an e
 
 | Priority | Evidence and risk | Acceptance test |
 | --- | --- | --- |
-| High | Android rejects imports over 4,000,000 bytes. Pretty printing and normalized fields can make a valid collection impossible to restore. A synthetic 40,000-row input grew from 2,468,907 to 6,028,915 bytes in Node. | Ensure every successful export can be restored within documented limits. Test boundary sizes and multiple merged files. |
-| High | Startup parses dex1 without recovery. Manual saves do not handle quota errors. Pending backup text lives only on the Activity. | Simulate malformed storage, full storage and recreation during document selection. Preserve original bytes and offer recovery or retry. |
+| High | The original Android reader rejected imports over 4,000,000 bytes. Both formats now use a 16 MiB cap. Pretty printing and normalized fields can make a valid collection impossible to restore. A synthetic 40,000-row input grew from 2,468,907 to 6,028,915 bytes in Node. | Ensure every successful export can be restored within documented limits. Test boundary sizes and multiple merged files. |
+| High | Startup now blocks writes on malformed data and reports quota failures. Pending export text survives rotation but not process death. | Simulate malformed storage, full storage and recreation during document selection. Preserve original bytes and offer recovery or retry. |
 | Medium | Partial evolution details can display undefined. The model keys only by number. | Hide missing details, retain unknowns and test two forms sharing a number before changing identity. |
 
 Test upgrades on a disposable device with synthetic imports, manual edits and a same-key APK update. Verify both the original storage and exported rows. Keep private recordings and exports outside Git even when ignored.

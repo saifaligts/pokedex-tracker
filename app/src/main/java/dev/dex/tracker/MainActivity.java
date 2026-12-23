@@ -13,13 +13,17 @@ import org.json.JSONObject;
 
 public class MainActivity extends Activity {
     private WebView web;
+    private static final int FILE_LIMIT = 16 * 1024 * 1024;
     private String pending;
+    private boolean ready;
+    private String queuedImport;
     private VideoScan activeScan;
     private AlertDialog scanDialog;
     private static final int MEDIA = 3;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
+        pending = (String) getLastNonConfigurationInstance();
         web = new WebView(this);
         web.setOnApplyWindowInsetsListener((v,i) -> {
             v.setPadding(i.getSystemWindowInsetLeft(), i.getSystemWindowInsetTop(),
@@ -32,6 +36,10 @@ public class MainActivity extends Activity {
         web.getSettings().setAllowContentAccess(false);
         web.setWebChromeClient(new WebChromeClient());
         web.setWebViewClient(new WebViewClient() {
+            @Override public void onPageFinished(WebView view, String url) {
+                ready = true;
+                if (queuedImport != null) deliverImport(queuedImport);
+            }
             @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
                 return true;
             }
@@ -54,25 +62,39 @@ public class MainActivity extends Activity {
         }
         @JavascriptInterface public void pick() {
             runOnUiThread(() -> startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT)
-                    .addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"), 1));
+                    .addCategory(Intent.CATEGORY_OPENABLE).putExtra(Intent.EXTRA_LOCAL_ONLY,true).setType("*/*"), 1));
         }
-        @JavascriptInterface public void exportJson(String text) {
+        @JavascriptInterface public void exportBackup(String text, String format) {
             runOnUiThread(() -> {
+                boolean csv = "csv".equals(format);
                 pending = text;
                 startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT)
-                        .setType("application/json").putExtra(Intent.EXTRA_TITLE, "DexBackup.json"), 2);
+                        .addCategory(Intent.CATEGORY_OPENABLE).putExtra(Intent.EXTRA_LOCAL_ONLY,true)
+                        .setType(csv ? "text/csv" : "application/json")
+                        .putExtra(Intent.EXTRA_TITLE, csv ? "DexBackup.csv" : "DexBackup.json"), 2);
             });
         }
     }
 
+    // Keep large exports out of the saved-state Binder transaction during rotation.
+    @Override public Object onRetainNonConfigurationInstance() { return pending; }
+
+    private void deliverImport(String quoted) {
+        if (isDestroyed() || isFinishing()) return;
+        if (!ready) { queuedImport = quoted; return; }
+        queuedImport = null;
+        web.evaluateJavascript("importText("+quoted+")",null);
+    }
+
     @Override protected void onActivityResult(int code, int result, Intent data) {
         super.onActivityResult(code,result,data);
+        final String backup = pending;
+        if (code == 2) pending = null;
         if (result != RESULT_OK || data == null || data.getData() == null) return;
         if (code == MEDIA) {
             scan(data.getData());
             return;
         }
-        final String backup = pending;
         new Thread(() -> {
             try {
                 if (code == 1) {
@@ -81,19 +103,24 @@ public class MainActivity extends Activity {
                         byte[] buf = new byte[8192];
                         int n;
                         while ((n=in.read(buf)) != -1) {
-                            if (out.size()+n > 4000000) throw new IOException();
+                            if (out.size()+n > FILE_LIMIT) {
+                                message("File exceeds 16 MiB. No changes saved.");
+                                return;
+                            }
                             out.write(buf,0,n);
                         }
-                        String arg = JSONObject.quote(out.toString("UTF-8"));
-                        web.post(() -> web.evaluateJavascript("importText("+arg+")",null));
+                        String text = StandardCharsets.UTF_8.newDecoder()
+                                .decode(java.nio.ByteBuffer.wrap(out.toByteArray())).toString();
+                        String arg = JSONObject.quote(text);
+                        web.post(() -> deliverImport(arg));
                     }
                 } else if (code == 2 && backup != null) {
                     try (OutputStream out = getContentResolver().openOutputStream(data.getData(),"wt")) {
                         out.write(backup.getBytes(StandardCharsets.UTF_8));
                     }
                     message("Backup saved");
-                } else message("Please try again");
-            } catch (Exception e) { message("Could not read or save file. Try a smaller JSON file."); }
+                } else message("Export interrupted. Please choose Backup again.");
+            } catch (Exception e) { message(code == 1 ? "Cannot read file. Choose UTF-8 JSON or CSV." : "Backup failed. Keep your previous backup."); }
         }).start();
     }
     private void scan(Uri uri) {

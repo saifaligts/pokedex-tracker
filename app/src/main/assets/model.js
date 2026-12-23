@@ -1,13 +1,15 @@
 const Dex = {
   merge(current, input) {
-    if (!Array.isArray(input?.entries) || !input.entries.length) throw Error('Choose a nonempty Pokédex JSON file.');
+    if (!Array.isArray(input?.entries) || !input.entries.length) throw Error('Choose a nonempty Pokédex JSON or CSV file.');
     const map = new Map(current.map(r => [r.dex_id, r]));
     const seen = new Set();
     for (const row of input.entries) {
       const id = row?.dex_id;
-      if (!Number.isInteger(id) || id < 1 || seen.has(id) ||
+      if (!Number.isSafeInteger(id) || id < 1 || seen.has(id) ||
           typeof row.caught !== 'boolean' || ![row.name,row.region].every(v => typeof v === 'string' && v.trim()))
         throw Error('Invalid or duplicate entry. No changes saved.');
+      if (row.seen != null && typeof row.seen !== 'boolean')
+        throw Error('Invalid sighting for ID '+id);
       seen.add(id);
       const old = map.get(id);
       if (old && (old.name !== row.name || old.region !== row.region)) throw Error('Conflicting ID ' + id);
@@ -15,7 +17,13 @@ const Dex = {
       const visible = caught || old?.seen || row.seen === true || row.status === 'seen_only';
       const status = caught ? 'caught' : visible ? 'seen_only' :
         row.seen === false || row.status === 'unseen' || old?.status === 'unseen' ? 'unseen' : 'unknown';
-      map.set(id,{...old,...row, caught, seen:status==='unknown'?null:!!visible,status});
+      // Backups fill gaps. Existing metadata wins, and positive variant evidence accumulates.
+      const merged = {...old,...row};
+      for (const [key,value] of Object.entries(old || {})) {
+        if (value != null && value !== '' && !(value === false && row[key] === true))
+          Object.defineProperty(merged,key,{value,enumerable:true,writable:true,configurable:true});
+      }
+      map.set(id,{...merged, caught, seen:status==='unknown'?null:!!visible,status});
     }
     return [...map.values()].sort((a,b)=>a.dex_id-b.dex_id);
   },
