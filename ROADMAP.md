@@ -6,7 +6,7 @@
 2. **Regional completion** — Implemented full-catalogue progress from Kanto through Paldea. Saved statuses and unrecorded IDs are shown separately.
 3. **Release status** — Implemented dated offline release filters for collection and regional totals. Keep the snapshot current with verified species debuts.
 4. **Backups** — Implemented JSON and CSV round trips, shared size limits and a merge preview. Continue testing device-specific quotas and interruption recovery.
-5. **History** — record approved import differences and compare regional snapshots.
+5. **History** — Implemented local status snapshots and comparisons between saved points, including per-region changes.
 6. **Missing list** — add acquisition methods with source dates and unknown values.
 7. **Evolution recommendations** — match prerequisites to missing species and distinguish registration from current inventory.
 8. **Regional exclusives** — add locations and exceptions.

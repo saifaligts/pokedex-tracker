@@ -10,9 +10,11 @@ try {
   storageLocked = true;
   hint('Saved collection could not be read. Writes blocked to protect existing data.');
 }
-function save(next) {
+function save(next, source, repair=null) {
   if (storageLocked) throw Error('Saved data needs recovery. No changes saved.');
-  baseline = Backup.commit(localStorage,next,baseline);
+  baseline = repair ? Backup.replaceRegion(localStorage,repair,baseline) : Backup.commit(localStorage,next,baseline);
+  try { ProgressHistory.record(localStorage,rows,next,source,Dex); }
+  catch { alert('Collection saved. This change could not be added to history.'); }
   rows=next;
   render();
 }
@@ -24,6 +26,9 @@ function breakdown(stats) {
   return stats.seen_only+' seen only · '+stats.unseen+' unseen · '+stats.unknown+' unknown · '+stats.unrecorded+' unrecorded';
 }
 function showView(dashboard, region='') {
+  el('summary').hidden=false;
+  el('historyPanel').hidden=true;
+  el('historyTab').setAttribute('aria-pressed','false');
   el('dashboard').hidden = !dashboard;
   el('collection').hidden = dashboard;
   if (!dashboard) {
@@ -35,7 +40,16 @@ function showView(dashboard, region='') {
 }
 el('regions').onclick = () => showView(true);
 el('entries').onclick = () => showView(false);
+el('historyTab').onclick=()=>{
+  for(const id of ['dashboard','collection','summary']) el(id).hidden=true;
+  for(const id of ['entries','regions']) el(id).setAttribute('aria-pressed','false');
+  el('historyPanel').hidden=false;
+  el('historyTab').setAttribute('aria-pressed','true');
+  renderHistory();
+  window.scrollTo(0,0);
+};
 function render(){
+  if (!el('historyPanel').hidden) return renderHistory();
   const dashboard = !el('dashboard').hidden;
   const region = dashboard ? '' : el('region').value;
   const mode = el('release').value;
@@ -94,7 +108,7 @@ function render(){
     button.onclick=()=>{
       const status={unseen:'seen_only',seen_only:'caught',caught:'unseen',unknown:'seen_only'}[r.status];
       if(!confirm('Change '+r.name+' to '+status.replace('_',' ')+'?')) return;
-      try { save(rows.map(x=>x===r?{...x,status,caught:status==='caught',seen:status!=='unseen'}:x)); }
+      try { save(rows.map(x=>x===r?{...x,status,caught:status==='caught',seen:status!=='unseen'}:x),'Manual edit'); }
       catch(e) { alert(e.message); }
     };
     article.append(label,button);list.append(article);
@@ -107,7 +121,7 @@ function importText(text){
     if (!confirm('Merge into your collection?\n\n'+added+' new · '+updated+' updated · '+unchanged+' unchanged\n'+
       next.length+' entries after import. Existing catches and sightings are kept.'))
       return hint('Import canceled. No changes saved.');
-    save(next);
+    save(next,/^\s*\{/.test(text) ? 'JSON import' : 'CSV import');
     hint('Import complete. '+rows.length+' entries saved.');
   } catch(e) { hint(e instanceof SyntaxError ? 'Invalid JSON or CSV metadata. No changes saved.' : e.message); }
 }
@@ -158,7 +172,7 @@ undo.onclick = () => {
     const snapshot = JSON.parse(localStorage.getItem(Backup.undoKey));
     const next = Dex.undoRepair(rows,snapshot);
     if (!confirm('Undo '+quantity(snapshot.changes.length,'change')+' in '+snapshot.region+'?')) return;
-    save(next);
+    save(next,'Undo repair');
     localStorage.removeItem(Backup.undoKey);
     undo.hidden = true;
     hint('Restored the previous '+snapshot.region+' entries.');
@@ -294,13 +308,11 @@ function reviewScan(report) {
         const plan=Dex.repairPlan(rows,view.selected,target.value);
         if (!confirm('Repair '+plan.region+'?\n'+quantity(plan.changes.length,'change')+' including '+quantity(plan.added,'new entry','new entries')+'. '+
           quantity(plan.lost,'catch','catches')+' removed.\nAll changes in this region apply, including filtered rows. This replaces the previous undo copy.')) return;
-        baseline=Backup.replaceRegion(localStorage,plan,baseline);
-        rows=plan.next;
+        save(plan.next,'Region repair',plan);
         undo.hidden=false;
-        render();
         hint(plan.region+' repaired. '+quantity(plan.changes.length,'entry','entries')+' changed.');
       } else {
-        save(Dex.applyScan(rows,view.selected));
+        save(Dex.applyScan(rows,view.selected),'Scan');
         hint('Scan saved. '+rows.length+' entries in your collection.');
       }
       close();
@@ -310,4 +322,57 @@ function reviewScan(report) {
   panel.hidden=false;
   changeMode();
   el('discard').focus();
+}
+
+function renderHistory() {
+  const empty=el('historyEmpty'), controls=el('historyControls');
+  controls.hidden=true;
+  empty.hidden=false;
+  let points;
+  try { points=ProgressHistory.read(localStorage); }
+  catch { empty.textContent='History unavailable. Your collection is separate.'; return; }
+  if (points.length<2) return;
+  empty.hidden=true;
+  controls.hidden=false;
+  const from=el('historyFrom'), to=el('historyTo'), region=el('historyRegion');
+  const option=(point,i)=>new Option((i+1)+' · '+point.source+' · '+new Date(point.time).toLocaleString(),i);
+  to.replaceChildren(...points.map(option).slice(1).reverse());
+  function setRange() {
+    const end=Number(to.value);
+    from.replaceChildren(...points.slice(0,end).map(option).reverse());
+    showChanges();
+  }
+  function showChanges() {
+    const a=points[Number(from.value)], b=points[Number(to.value)];
+    const prior=region.value;
+    const names=new Set([...a.data,...b.data].map(r=>r[2]));
+    region.replaceChildren(new Option('All regions',''),...[...names].sort().map(name=>new Option(name,name)));
+    if(names.has(prior)) region.value=prior;
+    const {previous,current,changes}=ProgressHistory.compare(a,b,region.value);
+    const delta=current-previous;
+    el('historyCount').textContent=previous+' → '+current+' ('+(delta>0?'+':'')+delta+')';
+    const gained=changes.filter(r=>r.status==='caught').length;
+    const lost=changes.filter(r=>r.oldStatus==='caught').length;
+    el('historyDelta').textContent=gained+' newly caught · '+lost+' removed · '+quantity(changes.length,'change');
+    const list=el('historyChanges');
+    list.replaceChildren();
+    if(!changes.length) list.textContent='No status changes in this comparison.';
+    for(const change of changes) {
+      const item=document.createElement('article'), label=document.createElement('div');
+      label.textContent='#'+String(change.id).padStart(4,'0')+' '+change.name;
+      const note=document.createElement('small');
+      note.textContent=change.region+' · '+change.oldStatus.replace('_',' ')+' → '+change.status.replace('_',' ');
+      label.append(note);
+      item.append(label);
+      if(change.status==='caught') {
+        const badge=document.createElement('b');
+        badge.textContent='New catch';
+        item.append(badge);
+      }
+      list.append(item);
+    }
+  }
+  to.onchange=setRange;
+  from.onchange=region.onchange=showChanges;
+  setRange();
 }

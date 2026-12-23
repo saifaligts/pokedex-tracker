@@ -24,6 +24,14 @@ CSV requires unique headers including dex_id, name, region and caught. Use true/
 
 Files are limited to 16 MiB per import or export. Available browser or WebView storage can be smaller. Failed storage writes leave the previous collection intact. If the app reports unreadable storage, keep the installation and its data intact for recovery. Reopen the app before retrying after a concurrent change.
 
+## Historical progress
+
+Open **History** to compare the two most recent saved points. Choose **To** first, then pick an earlier **From** point. Select a region or compare all saved entries. The caught total shows the net change. The list shows each changed ID, its previous and new status, and a badge for new catches. A removed catch means the ID lost its caught status, including through a correction or undo.
+
+The first change records your existing collection as a starting point. History begins with this version and cannot reconstruct earlier imports. The time is when the app saved the change, not the original catch date. Confirmed imports, scans, manual edits, repairs and undo create snapshots when recorded statuses change. Repeated identical imports, metadata-only edits, previews and canceled scans add no history.
+
+History is local to this installation or browser profile. It holds at most 30 snapshots, with older points dropped sooner for large collections. JSON and CSV backups transfer the collection only. If saving history fails, the collection save still stands. Historical comparisons use the statuses recorded at the time, independent of the current release filter.
+
 ## Regional progress
 
 Choose **Regions** to compare caught counts by region. Tap a card to filter the collection. **Unrecorded** means no saved entry exists. **Unknown** means the saved entry has no sighting information. The Missing filter lists saved uncaught entries only. The catalogue groups Meltan and Melmetal under Unknown unless imported with another region. Imported region names take precedence.

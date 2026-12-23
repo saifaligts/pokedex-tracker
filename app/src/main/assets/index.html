@@ -35,19 +35,33 @@ progress{width:100%;accent-color:#6ce6bf}nav{margin-top:14px}select{flex:1}input
 #review #scanError{color:#a32312}
 #review #reviewHelp{font-size:13px}
 @media(max-height:520px){#review .top{position:static}}
+#historyPanel label{display:block;margin:10px 0;font-size:14px;font-weight:600}
+#historyPanel select{display:block;width:100%;margin-top:4px;font-size:15px;font-weight:400}
+#historyChanges b{color:#006658}
+#views button{padding:12px 6px}
 </style>
 <div id="tracker"><header><h1>pokedex-tracker</h1><div><button id="backup">Backup</button> <button id="add">Import</button></div></header>
 <div hidden id="formats"><p>Export all saved entries, including filtered rows.</p>
 <button id="json">JSON backup</button> <button id="csv">CSV backup</button>
 </div>
-<section><select id="release" aria-label="Species release status">
+<section id="summary"><select id="release" aria-label="Species release status">
 <option value="">Full catalogue</option><option value="released">Released only</option>
 <option value="unreleased">Unreleased only</option><option value="unknown">Release unknown</option>
 </select><span id="scope"></span><strong id="total"></strong><progress id="bar"></progress><div id="detail"></div><small id="asof"></small></section>
 <button id="scan" style="width:100%;margin-top:12px" hidden>Scan screenshot or recording</button>
 <button id="undo" hidden>Undo last region repair</button>
-<nav id="views" aria-label="View"><button id="entries">Collection</button><button id="regions">Regions</button></nav>
+<nav id="views" aria-label="View"><button id="entries">Collection</button><button id="regions">Regions</button><button id="historyTab">History</button></nav>
 <div id="message" role="status"></div>
+<div id="historyPanel" hidden>
+<p id="historyEmpty">Save a scan, import or status change to start tracking progress.</p>
+<div id="historyControls" hidden>
+<label>From<select id="historyFrom"></select></label>
+<label>To<select id="historyTo"></select></label>
+<label>Region<select id="historyRegion"></select></label>
+<section><span>CAUGHT</span><strong id="historyCount"></strong><div id="historyDelta"></div></section>
+<small>All saved statuses · Up to 30 local snapshots · Not included in backups</small>
+<div id="historyChanges"></div>
+</div></div>
 <div id="dashboard" hidden>
 <small>Unrecorded IDs have no saved entry. Tap a region to see saved entries.</small>
 <div id="cards"></div></div>
@@ -67,4 +81,4 @@ progress{width:100%;accent-color:#6ce6bf}nav{margin-top:14px}select{flex:1}input
 <select id="subset" aria-label="Review filter"><option value="">All estimates</option><option value="diff">Differences</option><option value="missing">Missing</option><option value="skip">Skipped</option><option value="caught">Caught</option></select>
 <small id="scanError" role="alert"></small></div>
 <div id="estimates"></div></div></div>
-<script src="releases.js"></script><script src="species.js"></script><script src="model.js"></script><script src="backup.js"></script><script src="ui.js"></script></html>
+<script src="releases.js"></script><script src="species.js"></script><script src="model.js"></script><script src="backup.js"></script><script src="history.js"></script><script src="ui.js"></script></html>
