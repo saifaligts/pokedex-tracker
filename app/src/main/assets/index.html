@@ -28,6 +28,13 @@ progress{width:100%;accent-color:#6ce6bf}nav{margin-top:14px}select{flex:1}input
 #asof{color:#b5e6da;font-size:12px}
 #formats{padding:12px;background:white;border-radius:14px;margin-bottom:12px}
 #formats p{margin:0 0 10px}
+#undo{width:100%;margin-top:8px;color:#85410e;border-color:#deb685}
+#review .changed{border-left:4px solid #bd681d;padding-left:9px;background:#fff8ed}
+#review nav{margin:6px 0;flex-wrap:wrap}
+#review nav select{padding:9px;font-size:14px;flex:auto}
+#review #scanError{color:#a32312}
+#review #reviewHelp{font-size:13px}
+@media(max-height:520px){#review .top{position:static}}
 </style>
 <div id="tracker"><header><h1>pokedex-tracker</h1><div><button id="backup">Backup</button> <button id="add">Import</button></div></header>
 <div hidden id="formats"><p>Export all saved entries, including filtered rows.</p>
@@ -38,6 +45,7 @@ progress{width:100%;accent-color:#6ce6bf}nav{margin-top:14px}select{flex:1}input
 <option value="unreleased">Unreleased only</option><option value="unknown">Release unknown</option>
 </select><span id="scope"></span><strong id="total"></strong><progress id="bar"></progress><div id="detail"></div><small id="asof"></small></section>
 <button id="scan" style="width:100%;margin-top:12px" hidden>Scan screenshot or recording</button>
+<button id="undo" hidden>Undo last region repair</button>
 <nav id="views" aria-label="View"><button id="entries">Collection</button><button id="regions">Regions</button></nav>
 <div id="message" role="status"></div>
 <div id="dashboard" hidden>
@@ -50,10 +58,13 @@ progress{width:100%;accent-color:#6ce6bf}nav{margin-top:14px}select{flex:1}input
 </div>
 <div id="review" role="dialog" aria-modal="true" aria-label="Review scan" hidden>
 <div><div class="top">
-<header><h1>Review scan</h1><button id="discard">Discard</button><button id="apply">Save</button></header>
+<header><h1>Scan review</h1><button id="discard">Discard</button><button id="apply">Save</button></header>
+<nav><select id="mode" aria-label="Scan action"><option value="merge">Merge</option><option value="compare">Compare</option><option value="replace">Replace region</option></select>
+<select id="target" aria-label="Region to review"></select></nav>
 <p id="counts"></p><small id="frames"></small>
-<p>Correct or skip estimates. Saved catches and sightings are protected.</p>
-<select id="subset" aria-label="Review filter"><option value="">All estimates</option><option value="missing">Missing</option><option value="skip">Skipped</option><option value="caught">Caught</option></select>
+<p id="reviewHelp"></p>
+<label id="verification" hidden><input type="checkbox" id="verified" style="width:auto"> I verified these changes against the recording.</label>
+<select id="subset" aria-label="Review filter"><option value="">All estimates</option><option value="diff">Differences</option><option value="missing">Missing</option><option value="skip">Skipped</option><option value="caught">Caught</option></select>
 <small id="scanError" role="alert"></small></div>
 <div id="estimates"></div></div></div>
 <script src="releases.js"></script><script src="species.js"></script><script src="model.js"></script><script src="backup.js"></script><script src="ui.js"></script></html>

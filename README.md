@@ -38,7 +38,17 @@ The offline snapshot dated 2026-12-23 covers National IDs 1–1025. It uses the 
 
 Tap **Scan screenshot or recording** and select a local portrait screenshot or video. Keep the app open. Review the detected species and use the dropdowns to correct or skip estimates. **Missing** includes seen-only and unseen estimates. Unknown, conflicting and unsupported results are skipped by default. IDs outside the scan are untouched.
 
-Tap **Save** to merge selected entries, or **Discard** to leave the collection unchanged. A scan cannot reverse an existing catch or sighting. Use manual editing for intentional corrections. The app stores collection entries only. English names for National IDs 1–1025 come from [PokéAPI species data](https://github.com/PokeAPI/pokeapi/blob/master/data/v2/csv/pokemon_species_names.csv) bundled for offline lookup. Existing names and regions take precedence. Release status is maintained separately from collection data.
+### Collection repair
+
+Select a mode in **Scan review**. Use **Discard** to exit without writing. Filters only change the list you see. Check all estimates before confirming.
+
+- **Merge** is the default. Save selected registrations without losing existing catches or sightings.
+- **Compare** is read-only. The Differences list highlights new or changed estimates alongside saved statuses. Saved IDs missing from the recording appear as “Not scanned”. Select a region to limit the comparison.
+- **Replace region** can reverse an incorrect catch or sighting. Select one region, review the proposed statuses against the original recording, and correct or skip individual rows. The app keeps a separate set of choices for Merge. Uncertain estimates default to Skip. Check the verification box and confirm **Replace** to apply the changes across the selected region. Missed and skipped IDs, metadata and all other regions are preserved. Verification is manual. Use a complete recording for a whole-region repair.
+
+**Undo last region repair** restores changed entries and removes entries added by the last repair, even after restarting. Undo stops if a repaired entry was edited later. Recovery is local to this installation. Each repair replaces the previous recovery copy. Export a JSON backup before multiple repairs.
+
+The app stores collection entries and one local repair snapshot. English names for National IDs 1–1025 come from [PokéAPI species data](https://github.com/PokeAPI/pokeapi/blob/master/data/v2/csv/pokemon_species_names.csv) bundled for offline lookup. Existing names and regions take precedence. Release status is maintained separately from collection data.
 
 Use portrait recordings with the standard Pokémon tab selected. The scanner supports two layouts.
 

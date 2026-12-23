@@ -145,73 +145,165 @@ if (window.Android && typeof Android.scanMedia === 'function') {
   el('scan').onclick = () => Android.scanMedia();
 }
 
+function quantity(n, singular, plural=singular+'s') {
+  return n+' '+(n===1 ? singular : plural);
+}
+const undo = el('undo');
+if (!storageLocked) undo.hidden = !localStorage.getItem(Backup.undoKey);
+undo.onclick = () => {
+  try {
+    const snapshot = JSON.parse(localStorage.getItem(Backup.undoKey));
+    const next = Dex.undoRepair(rows,snapshot);
+    if (!confirm('Undo '+quantity(snapshot.changes.length,'change')+' in '+snapshot.region+'?')) return;
+    save(next);
+    localStorage.removeItem(Backup.undoKey);
+    undo.hidden = true;
+    hint('Restored the previous '+snapshot.region+' entries.');
+  } catch (e) { alert(e.message); }
+};
+
 function reviewScan(report) {
   if (!report.entries.length) return hint('No IDs found. Try a clear portrait capture of the Pokémon grid.');
-  const review = Dex.scanRows(rows,report.entries,species);
-  const labels = {caught:'Caught',seen_only:'Seen only',unseen:'Unseen',skip:'Skip'};
-  const panel = el('review');
-  const missing = r => r.choice === 'seen_only' || r.choice === 'unseen';
+  const merge = Dex.scanRows(rows,report.entries,species);
+  // Keep corrections separate so switching modes cannot enable a downgrade in Merge.
+  const replacement = merge.map(r=>({...r,choice:r.identity && ['caught','seen_only','unseen'].includes(r.status) ? r.status : 'skip'}));
+  const regions = [...new Set(merge.map(r=>r.identity?.region).filter(Boolean))];
+  const labels = {caught:'Caught',seen_only:'Seen only',unseen:'Unseen',skip:'Skip',unknown:'Unknown',conflict:'Conflict'};
+  const panel = el('review'), mode = el('mode'), target = el('target'), subset = el('subset');
+  const verified = el('verified'), apply = el('apply');
+  const missing = status => status === 'seen_only' || status === 'unseen';
+  let view;
+
   function update() {
-    const caught = review.filter(r => r.choice === 'caught').length;
-    const absent = review.filter(missing).length;
-    const seen = review.filter(r => r.choice === 'seen_only').length;
-    el('counts').textContent = caught+' caught · '+absent+' missing ('+seen+' seen only, '+(absent-seen)+' unseen) · '+(review.length-caught-absent)+' skipped';
-    el('apply').disabled = caught+absent === 0;
-    el('apply').textContent = 'Save '+(caught+absent);
+    const compare = mode.value === 'compare', replace = mode.value === 'replace';
+    const {selected,missed,different} = view;
+    const choices = selected.map(r=>compare ? r.status : r.choice);
+    const caught = choices.filter(s=>s==='caught').length;
+    const absent = choices.filter(missing).length;
+    const count = caught + absent;
+    el('counts').textContent = caught+' caught · '+absent+' missing · '+(selected.length-count)+' skipped';
+    el('verification').hidden = !replace;
+    apply.hidden = compare;
+    apply.disabled = !count;
+    apply.textContent = 'Save '+count;
+    if (replace) {
+      const plan = target.value && Dex.repairPlan(rows,selected,target.value);
+      apply.textContent = 'Replace';
+      apply.disabled = !plan || !plan.changes.length || !verified.checked;
+      el('reviewHelp').textContent = plan ?
+        quantity(plan.changes.length,'change')+' · '+quantity(plan.lost,'catch','catches')+' removed · '+quantity(missed.length,'saved ID')+' not scanned. Skipped and missed entries stay unchanged.' :
+        'Choose one region to repair.';
+    } else {
+      el('reviewHelp').textContent = compare ?
+        'Read only · '+different.length+' new or different · '+quantity(missed.length,'saved ID')+' not scanned.' :
+        'Existing catches and sightings are protected. Use Compare to check differences.';
+    }
   }
+
   function draw() {
+    const compare = mode.value==='compare', replace = mode.value==='replace';
     const list = el('estimates');
     list.replaceChildren();
-    const filter = el('subset').value;
-    for (const r of review) {
-      if (filter && !(filter==='missing' ? missing(r) : r.choice===filter)) continue;
+    const filter = subset.value;
+    const differences = new Set(view.different);
+    for (const r of view.selected) {
+      const value = compare ? r.status : r.choice;
+      if (filter==='diff' && !differences.has(r)) continue;
+      if (filter==='missing' && !missing(value)) continue;
+      if (filter==='caught' && value!=='caught') continue;
+      if (filter==='skip' && (compare ? !['caught','seen_only','unseen'].includes(value) : value!=='skip')) continue;
       const item = document.createElement('article'), label = document.createElement('div');
+      if (differences.has(r)) item.className='changed';
       const name = '#'+String(r.dex_id).padStart(4,'0')+' '+(r.identity?.name || 'Unsupported ID');
       label.textContent = name;
       const note = document.createElement('small');
-      note.textContent = (r.identity?.region || 'Unknown')+' · '+releaseNames[Releases.status(r.dex_id)]+' · '+(labels[r.status] || r.status)+
+      note.textContent = (r.identity?.region || 'Unknown')+' · '+releaseNames[Releases.status(r.dex_id)]+
         ' · '+r.samples+'× at '+(r.ms/1000).toFixed(1)+'s';
-      if (r.identity?.status) note.textContent += ' · Saved '+(labels[r.identity.status] || 'unknown');
-      label.append(note);
-      const menu = document.createElement('select');
-      menu.setAttribute('aria-label',name);
-      for (const [key,value] of Object.entries(labels)) menu.add(new Option(value,key));
-      if (r.identity?.caught || r.identity?.seen) {
-        menu.querySelector('[value=unseen]').disabled = true;
-        if (r.identity.caught) menu.querySelector('[value=seen_only]').disabled = true;
+      const states = document.createElement('small');
+      states.textContent = (r.identity?.status ? 'Saved '+labels[r.identity.status] : 'Not saved')+' → Scan '+labels[r.status];
+      label.append(states,note);
+      item.append(label);
+      if (!compare) {
+        const menu = document.createElement('select');
+        menu.setAttribute('aria-label',name);
+        for (const key of ['caught','seen_only','unseen','skip']) {
+          const option = new Option(labels[key],key);
+          option.disabled = !replace && ((key==='unseen' && r.identity?.seen) || (key==='seen_only' && r.identity?.caught));
+          menu.add(option);
+        }
+        menu.value = r.choice;
+        menu.disabled = !r.identity;
+        menu.onchange = () => { r.choice = menu.value; verified.checked=false; update(); };
+        item.append(menu);
       }
-      menu.value = r.choice;
-      menu.disabled = !r.identity;
-      menu.onchange = () => { r.choice = menu.value; update(); };
-      item.append(label,menu);
       list.append(item);
     }
-    if (!list.childElementCount) list.textContent = 'No matching entries.';
-    panel.scrollTop = 0;
+    if (compare && (!filter || filter==='diff')) {
+      for (const r of view.missed) {
+        const item = document.createElement('article');
+        item.textContent = '#'+r.dex_id+' '+r.name+' · '+labels[r.status]+' · Not scanned';
+        list.append(item);
+      }
+    }
+    if (!list.childElementCount) list.textContent='No matching entries.';
+    panel.scrollTop=0;
+  }
+
+  function refresh() {
+    verified.checked=false;
+    el('scanError').textContent='';
+    const replace = mode.value==='replace';
+    const review = replace ? replacement : merge;
+    view = Dex.compareScan(rows,replace && !target.value ? [] : review,target.value);
+    update();
+    draw();
+  }
+  function changeMode() {
+    const prior = target.value;
+    const replace = mode.value==='replace';
+    target.replaceChildren(new Option(replace ? 'Choose region' : 'All regions',''),...regions.map(v=>new Option(v,v)));
+    target.value = prior || (replace && regions.length===1 ? regions[0] : '');
+    subset.value=mode.value==='compare' ? 'diff' : '';
+    refresh();
   }
   function close() {
-    panel.hidden = true;
-    el('tracker').hidden = false;
+    panel.hidden=true;
+    el('tracker').hidden=false;
     el('estimates').replaceChildren();
-    el('apply').onclick = el('discard').onclick = el('subset').onchange = null;
+    apply.onclick=el('discard').onclick=subset.onchange=mode.onchange=target.onchange=verified.onchange=null;
     el('scan').focus();
   }
-  el('frames').textContent = report.analyzed+' analyzed · '+report.duplicates+' duplicates · '+report.skipped+' unreadable';
-  el('scanError').textContent = '';
-  el('subset').value = '';
-  el('subset').onchange = draw;
-  el('discard').onclick = close;
-  el('apply').onclick = () => {
+  el('frames').textContent=report.analyzed+' analyzed · '+report.duplicates+' duplicates · '+report.skipped+' unreadable';
+  mode.value='merge';
+  target.replaceChildren();
+  mode.onchange=changeMode;
+  target.onchange=refresh;
+  subset.onchange=draw;
+  verified.onchange=update;
+  el('discard').onclick=close;
+  apply.onclick=()=>{
     try {
-      const next = Dex.applyScan(rows,review);
-      save(next);
+      if (storageLocked) throw Error('Saved data needs recovery. No changes saved.');
+      if (mode.value==='compare') return;
+      if (mode.value==='replace') {
+        if (!verified.checked || !target.value) return;
+        const plan=Dex.repairPlan(rows,view.selected,target.value);
+        if (!confirm('Repair '+plan.region+'?\n'+quantity(plan.changes.length,'change')+' including '+quantity(plan.added,'new entry','new entries')+'. '+
+          quantity(plan.lost,'catch','catches')+' removed.\nAll changes in this region apply, including filtered rows. This replaces the previous undo copy.')) return;
+        baseline=Backup.replaceRegion(localStorage,plan,baseline);
+        rows=plan.next;
+        undo.hidden=false;
+        render();
+        hint(plan.region+' repaired. '+quantity(plan.changes.length,'entry','entries')+' changed.');
+      } else {
+        save(Dex.applyScan(rows,view.selected));
+        hint('Scan saved. '+rows.length+' entries in your collection.');
+      }
       close();
-      hint('Scan saved. '+rows.length+' entries in your collection.');
-    } catch(e) { el('scanError').textContent = e.message; }
+    } catch(e) { el('scanError').textContent=e.message; }
   };
-  el('tracker').hidden = true;
-  panel.hidden = false;
-  update();
-  draw();
+  el('tracker').hidden=true;
+  panel.hidden=false;
+  changeMode();
   el('discard').focus();
 }

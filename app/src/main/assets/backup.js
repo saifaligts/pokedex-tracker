@@ -137,6 +137,21 @@ const Backup = (() => {
     catch { throw Error('Storage unavailable or full. No changes saved.'); }
     return text;
   }
-  return {checkSize,encode,preview,commit};
+  const undoKey = 'dexRepair1';
+  function replaceRegion(storage, plan, baseline) {
+    if (!plan.changes.length) throw Error('No changes selected.');
+    if (storage.getItem('dex1') !== baseline) throw Error('Collection changed. Reload before saving.');
+    const previous = storage.getItem(undoKey);
+    const snapshot = JSON.stringify({region:plan.region,changes:plan.changes});
+    try { storage.setItem(undoKey,snapshot); }
+    catch { throw Error('Cannot save recovery copy. Collection unchanged.'); }
+    try { return commit(storage,plan.next,baseline); }
+    catch (error) {
+      if (previous === null) storage.removeItem(undoKey);
+      else storage.setItem(undoKey,previous);
+      throw error;
+    }
+  }
+  return {checkSize,encode,preview,commit,replaceRegion,undoKey};
 })();
 if (typeof module !== 'undefined') module.exports = Backup;

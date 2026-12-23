@@ -48,6 +48,56 @@ const Dex = {
     if (!entries.length) throw Error('Select at least one entry.');
     return this.merge(current, {entries});
   },
+  compareScan(current, review, region) {
+    const saved = current.filter(r => !region || r.region === region);
+    const selected = review.filter(r => !region || r.identity?.region === region);
+    const observed = new Set(selected.map(r=>r.dex_id));
+    const missed = saved.filter(r=>!observed.has(r.dex_id));
+    const different = selected.filter(r=>r.identity && r.identity.status !== r.status);
+    return {selected, missed, different};
+  },
+  repairPlan(current, review, region) {
+    if (!region) throw Error('Choose one region.');
+    const byId = new Map(current.map(r=>[r.dex_id,r]));
+    const changes = [];
+    const observed = new Set();
+    for (const {identity,choice,dex_id} of review) {
+      if (identity?.region !== region) continue;
+      if (observed.has(dex_id) || identity.dex_id !== dex_id) throw Error('Check the scan IDs.');
+      observed.add(dex_id);
+      const before = byId.get(dex_id) || null;
+      if (before && (before.region !== region || before.name !== identity.name))
+        throw Error('Collection changed. Scan again.');
+      if (choice === 'skip' || choice === before?.status) continue;
+      if (!['caught','seen_only','unseen'].includes(choice)) throw Error('Check the selected statuses.');
+      const after = {...(before || identity),status:choice,caught:choice==='caught',seen:choice!=='unseen'};
+      changes.push({before,after});
+      byId.set(dex_id,after);
+    }
+    const missed = current.filter(r=>r.region===region && !observed.has(r.dex_id));
+    const lost = changes.filter(c=>c.before?.caught && !c.after.caught).length;
+    const added = changes.filter(c=>!c.before).length;
+    return {region,changes,missed,lost,added,next:[...byId.values()].sort((a,b)=>a.dex_id-b.dex_id)};
+  },
+  undoRepair(current, snapshot) {
+    if (!snapshot?.region || !Array.isArray(snapshot.changes) || !snapshot.changes.length)
+      throw Error('Invalid recovery copy.');
+    const byId = new Map(current.map(r=>[r.dex_id,r]));
+    for (const {before,after} of snapshot.changes) {
+      if (after.region !== snapshot.region ||
+          (before && (before.dex_id !== after.dex_id || before.region !== snapshot.region)) ||
+          JSON.stringify(byId.get(after.dex_id)) !== JSON.stringify(after))
+        throw Error('A repaired entry changed later. Undo stopped to protect your edits.');
+      if (before) {
+        const [checked] = this.merge([],{entries:[before]});
+        if (checked.status !== before.status || checked.seen !== before.seen)
+          throw Error('Invalid recovery entry.');
+        byId.set(before.dex_id,checked);
+      }
+      else byId.delete(after.dex_id);
+    }
+    return [...byId.values()].sort((a,b)=>a.dex_id-b.dex_id);
+  },
   overlay(rows, catalogue) {
     // Overlay saved identities without adding unobserved IDs to storage or backups.
     const byId = new Map(catalogue.map(r => [r.dex_id,r]));

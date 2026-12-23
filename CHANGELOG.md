@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added Collection Repair Mode to scan review. Compare saved and scanned statuses, merge without downgrades, or confirm corrections in one region. Skipped and unscanned entries stay unchanged. One local undo copy protects the latest repair.
+
 - Documented the release process for each approved merge to main, including release notes and signed APK verification.
 
 ## 0.1.0-beta.1 — 2026-12-23
