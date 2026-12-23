@@ -1,0 +1,13 @@
+.gradle/
+build/
+local.properties
+.idea/
+*.jks
+*.keystore
+*.mp4
+*.mov
+*.json
+*.csv
+*.apk
+.env*
+.DS_Store
