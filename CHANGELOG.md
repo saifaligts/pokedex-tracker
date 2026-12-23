@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added Tracker Plus as a separate, consistently signed Android package for upgrades. GitHub Actions checks the package ID, version and signing certificate. Older debug installs can transfer progress via JSON backup and import.
+
 - Added offline species release filters and regional totals using the 2026-12-23 snapshot. Unreleased catalogue entries can be browsed without importing them.
 
 - Added a regional dashboard with catalogue completion and separate counts for sightings, unseen tiles, unknown sightings and unrecorded IDs. Select a region to view its saved entries.

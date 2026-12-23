@@ -2,6 +2,12 @@
 
 An offline Android Pokédex checklist with a browser preview. Java hosts a bundled HTML and JavaScript interface in Android WebView.
 
+## Install or update Tracker Plus
+
+Download **Tracker-Plus** from a successful Android push run on `feature/collection-planner` or `main`. Extract the ZIP and install **Tracker-Plus.apk**. Use the latest signed build for updates.
+
+Older GitHub debug APKs used temporary keys. Android rejects updates signed by a different key. Tracker Plus uses a separate package so both apps can stay installed. In the old app tap **Backup**, save the JSON outside the app, then use **Import** in Tracker Plus. Verify counts and individual entries before retiring the old app. Storage is separate. Keep the original app and backup if import fails.
+
 ## Try it from VS Code
 
 Open the project folder. In its terminal run `python3 -m http.server 8080 --bind 127.0.0.1 --directory app/src/main/assets` and visit http://127.0.0.1:8080. On Windows use py instead of python3.
@@ -84,4 +90,4 @@ adb shell am start -n dev.dex.tracker/.MainActivity
 
 ## Development
 
-Use a local feature branch and review staged files. Keep recordings, exports, keys and credentials outside the repository. Push only with approval. GitHub Actions is configured to test, assemble and upload pokedex-tracker-debug. Debug signing keys can differ between builds. See the [audit and roadmap](ROADMAP.md) for the CI repair and scanner limitations and [changelog](CHANGELOG.md) for changes.
+Use a local feature branch and review staged files. Keep recordings, exports, keys and credentials outside the repository. Push only with approval. Local debug builds use the original package and are for test devices. Signed releases use dev.dex.tracker.plus and the Android workflow run number as version code. Keep the dedicated key and password backed up privately. The workflow checks the public certificate fingerprint and requires TRACKER_KEYSTORE_BASE64 and TRACKER_STORE_PASSWORD in Actions secrets. Never regenerate the key for routine updates. See the [audit and roadmap](ROADMAP.md) for the CI repair and scanner limitations and [changelog](CHANGELOG.md) for changes.

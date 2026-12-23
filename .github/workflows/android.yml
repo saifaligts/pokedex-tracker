@@ -5,6 +5,8 @@ permissions:
 jobs:
   debug:
     runs-on: ubuntu-latest
+    env:
+      TRACKER_VERSION_CODE: ${{ github.run_number }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -23,11 +25,32 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - run: gradle :app:testDebugUnitTest :app:assembleDebug
+      - run: gradle :app:testDebugUnitTest :app:assembleDebug :app:assembleRelease
       - name: Verify debug APK signature
         run: "$ANDROID_HOME/build-tools/35.0.0/apksigner verify app/build/outputs/apk/debug/app-debug.apk"
+      - name: Check migration package and version
+        run: |
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging app/build/outputs/apk/release/app-release-unsigned.apk > package.txt
+          grep -F "package: name='dev.dex.tracker.plus' versionCode='$TRACKER_VERSION_CODE'" package.txt
+          grep -F "application-label:'Tracker Plus'" package.txt
+      - name: Sign Tracker Plus for trusted pushes
+        if: github.event_name == 'push' && (github.ref == 'refs/heads/feature/collection-planner' || github.ref == 'refs/heads/main')
+        env:
+          KEYSTORE: ${{ secrets.TRACKER_KEYSTORE_BASE64 }}
+          STORE_PASS: ${{ secrets.TRACKER_STORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          umask 077
+          key=$(mktemp)
+          trap 'rm -f "$key"' EXIT
+          printf '%s' "$KEYSTORE" | base64 --decode > "$key"
+          signer="$ANDROID_HOME/build-tools/35.0.0/apksigner"
+          "$signer" sign --ks "$key" --ks-key-alias tracker --ks-pass env:STORE_PASS \
+            --out Tracker-Plus.apk app/build/outputs/apk/release/app-release-unsigned.apk
+          "$signer" verify --print-certs Tracker-Plus.apk | grep -F 'certificate SHA-256 digest: 81d40dc9785e0076e87a017447845aff87b37d99abc4242e0747d124ee8f922e'
       - uses: actions/upload-artifact@v4
+        if: github.event_name == 'push' && (github.ref == 'refs/heads/feature/collection-planner' || github.ref == 'refs/heads/main')
         with:
-          name: pokedex-tracker-debug
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: Tracker-Plus
+          path: Tracker-Plus.apk
           if-no-files-found: error

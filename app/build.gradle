@@ -2,11 +2,19 @@ plugins { id 'com.android.application' version '8.7.3' }
 android {
     namespace 'dev.dex.tracker'
     compileSdk 35
+    buildTypes {
+        release {
+            applicationIdSuffix '.plus'
+            versionNameSuffix '-plus'
+            manifestPlaceholders = [trackerLabel: 'Tracker Plus']
+        }
+    }
     defaultConfig {
+        manifestPlaceholders = [trackerLabel: 'pokedex-tracker']
         applicationId 'dev.dex.tracker'
         minSdk 26
         targetSdk 35
-        versionCode 1
+        versionCode providers.environmentVariable('TRACKER_VERSION_CODE').getOrElse('1').toInteger()
         versionName '0.1'
     }
 }
