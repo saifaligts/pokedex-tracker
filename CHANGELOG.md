@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.1.0-beta.3 — 2026-12-23
+
 - Added History to compare saved imports, scans, edits, repairs and undo by region. See new catches, lost registrations and individual status transitions across up to 30 local snapshots.
 
 - Restored downloadable Tracker Preview APKs for successful development builds. Preview installs separately from Tracker Plus. Increased Gradle memory for the additional build variant.
