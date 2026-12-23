@@ -104,7 +104,7 @@ Use a local feature branch and review staged files. Keep recordings, exports, ke
 
 ## Publishing releases
 
-Regular branch pushes, pull requests and manual runs build and test only. To publish, review the intended commit on main and wait for successful CI. With explicit approval, tag that commit and push only the version tag. Use the next unused version. For example, for the second beta run:
+Regular branch pushes, pull requests and manual runs build and test only. Each approved merge to main includes a release. Prepare release notes and update the changelog before merging. After CI passes on main, tag the exact merged commit and push the tag. The merge request authorizes this release. Use the next unused version. For example, for the second beta run:
 
 ```sh
 git fetch origin main --tags

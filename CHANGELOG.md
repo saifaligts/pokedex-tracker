@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Documented the release process for each approved merge to main, including release notes and signed APK verification.
+
 ## 0.1.0-beta.1 — 2026-12-23
 
 - First public beta. Version tags now publish a signed Tracker Plus APK and checksum. Development builds run tests without creating releases.
