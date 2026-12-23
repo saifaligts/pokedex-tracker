@@ -39,6 +39,12 @@ progress{width:100%;accent-color:#6ce6bf}nav{margin-top:14px}select{flex:1}input
 #historyPanel select{display:block;width:100%;margin-top:4px;font-size:15px;font-weight:400}
 #historyChanges b{color:#006658}
 #views button{padding:12px 6px}
+#guide{padding:12px;background:#e0f1eb;border-radius:12px;margin-top:10px}
+#method{width:100%}
+#guide input{width:auto;accent-color:#006658}
+#guide label{display:block;font-size:14px;padding:5px 0}
+#matches,.route{font-weight:600;color:#006658}
+#list article>div{overflow-wrap:anywhere;min-width:0}
 </style>
 <div id="tracker"><header><h1>pokedex-tracker</h1><div><button id="backup">Backup</button> <button id="add">Import</button></div></header>
 <div hidden id="formats"><p>Export all saved entries, including filtered rows.</p>
@@ -66,6 +72,17 @@ progress{width:100%;accent-color:#6ce6bf}nav{margin-top:14px}select{flex:1}input
 <small>Unrecorded IDs have no saved entry. Tap a region to see saved entries.</small>
 <div id="cards"></div></div>
 <div id="collection"><nav><select id="region" aria-label="Region"></select><select id="filter" aria-label="Status"><option value="">All entries</option><option value="missing">Missing</option><option value="seen_only">Seen only</option><option value="unseen">Unseen</option><option value="caught">Caught</option></select></nav>
+<div id="guide" hidden>
+<select id="method" aria-label="Acquisition method">
+<option value="">All acquisition methods</option>
+<option value="Wild">Wild encounters</option><option>Evolution</option>
+<option>Raids</option><option>Eggs</option><option>Research</option>
+<option value="Regional">Regional restrictions</option><option value="Special">Special encounters</option>
+</select>
+<label><input type="checkbox" id="unrecorded"> Include unrecorded species</label>
+<small>Past encounters only. Events, forms and local availability vary. Check Pokémon GO for current pools and evolution requirements.</small>
+<small id="matches" role="status"></small>
+</div>
 <input id="query" type="search" placeholder="Search name or number" aria-label="Search">
 <main id="list"></main></div>
 <input hidden id="file" type="file" accept=".json,.csv,application/json,text/csv">
@@ -81,4 +98,4 @@ progress{width:100%;accent-color:#6ce6bf}nav{margin-top:14px}select{flex:1}input
 <select id="subset" aria-label="Review filter"><option value="">All estimates</option><option value="diff">Differences</option><option value="missing">Missing</option><option value="skip">Skipped</option><option value="caught">Caught</option></select>
 <small id="scanError" role="alert"></small></div>
 <div id="estimates"></div></div></div>
-<script src="releases.js"></script><script src="species.js"></script><script src="model.js"></script><script src="backup.js"></script><script src="history.js"></script><script src="ui.js"></script></html>
+<script src="releases.js"></script><script src="species.js"></script><script src="model.js"></script><script src="backup.js"></script><script src="history.js"></script><script src="acquisition.js"></script><script src="ui.js"></script></html>

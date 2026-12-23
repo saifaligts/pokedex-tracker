@@ -137,3 +137,11 @@ git push origin refs/tags/v0.1.0-beta.2
 ```
 
 The Android workflow accepts vX.Y.Z for stable versions and suffixes -alpha.N, -beta.N or -rc.N for pre-releases. Only tag pushes for commits reachable from main sign and publish the APK. The public release includes a SHA-256 checksum and uses `.github/releases/<tag>.md` if present, otherwise GitHub generates notes. Keep the workflow filename stable to preserve increasing Android version codes. Never move a published tag.
+
+## Finding missing Pokémon
+
+Open **Collection → Missing**. Choose a method, region or release status and search by name or Pokédex number. Each result lists known historical routes, including the source Pokémon for evolutions and location hints for regional encounters. A species can match multiple filters. Regional hints describe usual restrictions on a particular route or form. Events may make other routes possible.
+
+By default the list uses saved uncaught entries, including unknown sightings. **Include unrecorded species** also shows catalogue gaps as read-only suggestions, counted separately. Unreleased species remain locked as Unseen and have no suggested routes. Browsing never adds rows to storage, exports or history.
+
+The offline guide in `app/src/main/assets/acquisition.js` is a curated species-level snapshot, not a live rotation schedule or exhaustive form guide. Sources include [PoGo API](https://pogoapi.net/documentation/) (evolution links, nests, Community Days, babies and past encounters), [GO Hub regional locations](https://pokemongohub.net/post/wiki/regional-pokemon-list/), [GO Fest research](https://leekduck.com/gofest-2026/special-research/) and [Pokémon GO event announcements](https://pokemongo.com/news), including [Sinnoh](https://pokemongo.com/news/sinnoh-celebration-event-2021), [Unova](https://pokemongo.com/news/unova-celebration-event-2021) and [Water Festival](https://pokemongo.com/news/water-festival-2025). When updating releases, verify new routes against event announcements and run the catalogue coverage test.

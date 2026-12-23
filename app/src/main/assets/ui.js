@@ -33,7 +33,8 @@ function showView(dashboard, region='') {
   el('collection').hidden = dashboard;
   if (!dashboard) {
     el('region').value = region;
-    el('filter').value = el('query').value = '';
+    el('method').value = el('filter').value = el('query').value = '';
+    el('unrecorded').checked=false;
   }
   render();
   window.scrollTo(0,0);
@@ -85,18 +86,43 @@ function render(){
   }
   // Expose unreleased species even before a scan, without fabricating collection rows.
   const filter = el('filter').value;
-  const browse = filter==='unseen' || (mode==='unreleased' && !filter);
+  const planning=filter==='missing';
+  el('guide').hidden=!planning;
+  const includeUnrecorded=planning && el('unrecorded').checked;
+  const browse = includeUnrecorded || filter==='unseen' || (mode==='unreleased' && !filter);
   const source = browse ? Dex.overlay(rows,catalogue) : rows;
   const all=Dex.select(source.filter(include),region,'','');
   const list=el('list');
   list.replaceChildren();
-  const subset=Dex.select(el('filter').value ? all.filter(r=>r.status) : all,'',el('filter').value,el('query').value.trim());
+  const results=Dex.select(filter && !planning ? all.filter(r=>r.status) : all,'',filter,el('query').value.trim());
+  const subset=planning ? Acquisition.missing(results,el('method').value,includeUnrecorded)
+    : results.map(row=>({row}));
+  if (planning) {
+    const recorded=subset.filter(item=>item.row.status).length;
+    el('matches').textContent=recorded+' missing'+(includeUnrecorded ? ' · '+(subset.length-recorded)+' unrecorded' : '');
+  }
   if (!subset.length) list.textContent=all.length ? 'No matching entries.' : 'No saved entries here. Scan or import to begin.';
-  for(const r of subset){
+  for(const {row:r,methods} of subset){
     const article=document.createElement('article'), label=document.createElement('div'), note=document.createElement('small'), button=document.createElement('button');
     label.textContent='#'+String(r.dex_id).padStart(4,'0')+'  '+r.name;
-    note.textContent=r.region+' · '+releaseNames[Releases.status(r.dex_id)]+(!r.caught && r.evolve_from ? ' · '+r.evolve_from+' · '+r.requirement+' · '+r.standard_candy+' candy':'');
+    const release=Releases.status(r.dex_id);
+    const extras=!r.caught && release!=='unreleased' && r.evolve_from
+      ? [!planning && r.evolve_from,r.requirement,r.standard_candy!=null && r.standard_candy!=='' && r.standard_candy+' candy'].filter(Boolean) : [];
+    note.textContent=[r.region,releaseNames[release],...extras].join(' · ');
     label.append(note);
+    if (planning && release!=='unreleased') {
+      const description=document.createElement('small');
+      description.className='route';
+      description.textContent=methods.map(m=>m.detail ? m.name+' — '+m.detail : m.name).join(' · ') || 'Method unknown';
+      label.append(description);
+    }
+    if (!r.status) {
+      const badge=document.createElement('small');
+      badge.textContent='Unrecorded';
+      article.append(label,badge);
+      list.append(article);
+      continue;
+    }
     if (Releases.status(r.dex_id)==='unreleased') {
       button.disabled=true;
       button.textContent='Unseen';
@@ -154,7 +180,7 @@ for (const format of ['json','csv']) {
     } catch(e) { hint(e.message); }
   };
 }
-for(const id of ['region','filter','query']) el(id).oninput=render;
+for(const id of ['region','filter','query','method','unrecorded']) el(id).oninput=render;
 render();
 
 if (window.Android && typeof Android.scanMedia === 'function') {

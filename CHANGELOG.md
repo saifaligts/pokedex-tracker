@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added offline acquisition filters to Collection → Missing. Browse past wild encounters, evolutions, raids, eggs, research, regional restrictions and special encounters. Optionally show unrecorded species separately without changing saved progress.
+
 ## 0.1.0-beta.3 — 2026-12-23
 
 - Added History to compare saved imports, scans, edits, repairs and undo by region. See new catches, lost registrations and individual status transitions across up to 30 local snapshots.
