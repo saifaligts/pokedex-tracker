@@ -6,11 +6,13 @@ An offline Android Pokédex checklist with a browser preview. Java hosts a bundl
 
 Open the project folder. In its terminal run `python3 -m http.server 8080 --bind 127.0.0.1 --directory app/src/main/assets` and visit http://127.0.0.1:8080. On Windows use py instead of python3.
 
-Choose Import once per regional JSON file. Each file must contain an entries array with dex_id (positive integer), name, region and caught (boolean). Optional fields include seen, evolve_from, requirement and standard_candy. Totals cover only imported entries. Filter by region or status. Tap a status and confirm to cycle through states. A new import retains existing catches. Export Backup before clearing storage or changing devices. Backups contain entries, excluding regional header totals. Browser and Android storage are independent. The Android build also has a read-only video scanner prototype.
+Choose Import once per regional JSON file. Each file must contain an entries array with dex_id (positive integer), name, region and caught (boolean). Optional fields include seen, evolve_from, requirement and standard_candy. Totals cover only imported entries. Filter by region or status. Tap a status and confirm to cycle through states. A new import retains existing catches. Export Backup before clearing storage or changing devices. Backups contain entries, excluding regional header totals. Browser and Android storage are independent. Android also supports reviewed scan imports.
 
-## Scan a recording on Android
+## Scan a screenshot or recording on Android
 
-Tap **Scan local video · Preview only** and choose a local portrait video. Keep the app open. Cancel stops processing after the current frame. Closing the review discards the results. No video, frame or scan result is added to the collection.
+Tap **Scan screenshot or recording** and select a local portrait screenshot or video. Keep the app open. Review the detected species and use the dropdowns to correct or skip estimates. **Missing** includes seen-only and unseen estimates. Unknown, conflicting and unsupported results are skipped by default. IDs outside the scan are untouched.
+
+Tap **Save** to merge selected entries, or **Discard** to leave the collection unchanged. A scan cannot reverse an existing catch or sighting. Use manual editing for intentional corrections. The app stores collection entries only. English names for National IDs 1–1025 come from [PokéAPI species data](https://github.com/PokeAPI/pokeapi/blob/master/data/v2/csv/pokemon_species_names.csv) bundled for offline lookup. Existing names and regions take precedence. The catalogue does not determine Pokémon GO release status.
 
 Use portrait recordings with the standard Pokémon tab selected. The scanner supports two layouts.
 
@@ -20,7 +22,7 @@ Use portrait recordings with the standard Pokémon tab selected. The scanner sup
 Both paths need readable three- or four-digit labels. Isolated entries, overlays, different themes and rapid scrolls can cause misses. The scanner does not enforce regional boundaries. Check the first and last IDs in the review.
 It samples at most 600 frames, at least 0.5 seconds apart. It skips near-duplicates and reports sample counts and first timestamps. The classifier estimates color, silhouette or empty tile. Pale sprites and loading tiles can look empty. Treat all readings as unverified, including repeated ones. Conflicting estimates are flagged.
 
-The [bundled OCR model](https://developers.google.com/ml-kit/vision/text-recognition/v2/android) increases APK size. No network permission or account is required. For a smoke test in airplane mode use a synthetic three-second still video with three columns labelled 001, 002 and 003, a saturated red square above 001, a black square above 002 and a blank area above 003. Expect caught, seen only and unseen with five duplicates. Check that closing the report leaves totals unchanged.
+The [bundled OCR model](https://developers.google.com/ml-kit/vision/text-recognition/v2/android) increases APK size. No network permission or account is required. For a smoke test in airplane mode use a synthetic three-second still video with three columns labelled 001, 002 and 003, a saturated red square above 001, a black square above 002 and a blank area above 003. Expect caught, seen only and unseen with five duplicates. Check that discarding the review leaves totals unchanged.
 
 ## Test locally
 

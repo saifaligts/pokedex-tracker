@@ -1,5 +1,19 @@
 # Offline tracker roadmap
 
+## Feature order
+
+1. **Scan and review** — screenshot and recording imports now support individual corrections, skipping and explicit save. Continue testing diverse captures.
+2. **Regional completion** — Kanto through Paldea, separating observed, unknown and missing entries.
+3. **Release status** — add a dated offline catalogue with released, unreleased and unknown flags before calculating attainable totals.
+4. **Backups** — address restore size limits, then add CSV import/export alongside JSON and verify round trips.
+5. **History** — record approved import differences and compare regional snapshots.
+6. **Missing list** — add acquisition methods with source dates and unknown values.
+7. **Evolution recommendations** — match prerequisites to missing species and distinguish registration from current inventory.
+8. **Regional exclusives** — add locations and exceptions.
+9. **Raid and egg availability** — load dated local schedules with expiration indicators.
+10. **Events** — match missing entries to user-imported event windows. No live feeds or account login.
+11. **Home screen widget** — show progress from a shared local snapshot after each save.
+
 ## Audit of f5c2258 on 2026-12-23
 
 The single Android app module uses Java, Android Gradle Plugin 8.7.3, compile/target SDK 35 and minimum API 26. There is no Gradle wrapper. The manifest requests no permissions and disables Android backup. No account, network service, built-in species catalogue or video processing exists.
@@ -29,7 +43,7 @@ Test upgrades on a disposable device with synthetic imports, manual edits and a 
 
 ## 3. Build a read-only scanner prototype
 
-Local prototype status — Android 35 emulator testing in airplane mode passed for a synthetic three-column clip. The scanner uses bundled OCR and basic pixel thresholds, with a fixed crop above each number. It reports observations without saving. Four-column aqua grids now use a separate digit mask, row alignment checks and sprite classifier. Two local recordings matched their reference exports by ID and status after tuning. Treat them as calibration data. Test independent recordings, including entirely empty rows and region transitions, before relying on the results. Blur and loading checks, regional ID validation, calibrated confidence and real-device performance remain open.
+Local prototype status — Android 35 emulator testing in airplane mode passed for a synthetic three-column clip. The scanner uses bundled OCR and basic pixel thresholds, with a fixed crop above each number. The scanner sends observations to review. Only explicit saves update progress. Four-column aqua grids now use a separate digit mask, row alignment checks and sprite classifier. Two local recordings matched their reference exports by ID and status after tuning. Treat them as calibration data. Test independent recordings, including entirely empty rows and region transitions, before relying on the results. Blur and loading checks, regional ID validation, calibrated confidence and real-device performance remain open.
 
 Keep the WebView for collection management. Put decoding and recognition in Java behind a small scan-session interface. This keeps large frames off the JavaScript bridge and allows independent tests of recognition and merge logic.
 

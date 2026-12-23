@@ -16,7 +16,7 @@ public class MainActivity extends Activity {
     private String pending;
     private VideoScan activeScan;
     private AlertDialog scanDialog;
-    private static final int VIDEO = 3;
+    private static final int MEDIA = 3;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -42,12 +42,13 @@ public class MainActivity extends Activity {
     }
 
     public class Documents {
-        @JavascriptInterface public void scanVideo() {
+        @JavascriptInterface public void scanMedia() {
             runOnUiThread(() -> {
                 if (activeScan == null)
                     startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT)
                             .addCategory(Intent.CATEGORY_OPENABLE)
-                            .putExtra(Intent.EXTRA_LOCAL_ONLY, true).setType("video/*"), VIDEO);
+                            .putExtra(Intent.EXTRA_LOCAL_ONLY, true).setType("*/*")
+                            .putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"video/*", "image/*"}), MEDIA);
                 else message("Waiting for the previous scan to stop.");
             });
         }
@@ -67,7 +68,7 @@ public class MainActivity extends Activity {
     @Override protected void onActivityResult(int code, int result, Intent data) {
         super.onActivityResult(code,result,data);
         if (result != RESULT_OK || data == null || data.getData() == null) return;
-        if (code == VIDEO) {
+        if (code == MEDIA) {
             scan(data.getData());
             return;
         }
@@ -100,27 +101,28 @@ public class MainActivity extends Activity {
         VideoScan job = new VideoScan();
         activeScan = job;
         AlertDialog dialog = new AlertDialog.Builder(this).setTitle("Offline scan")
-                .setMessage("Reading video…")
+                .setMessage("Reading local file…")
                 .setNegativeButton("Cancel", (d, which) -> job.cancelled = true)
                 .setOnCancelListener(d -> job.cancelled = true).show();
         scanDialog = dialog;
         new Thread(() -> {
-            String output;
+            JSONObject output;
             try {
                 output = job.run(getApplicationContext(), uri, progress -> runOnUiThread(() -> {
                     if (!job.cancelled && activeScan == job) dialog.setMessage(progress);
                 }));
             } catch (Exception e) {
-                output = "Could not scan this video. Try a local portrait MP4.";
+                output = null;
             }
-            String report = output;
+            JSONObject report = output;
             runOnUiThread(() -> {
                 activeScan = null;
                 scanDialog = null;
                 if (isDestroyed() || isFinishing()) return;
                 dialog.dismiss();
-                if (!job.cancelled) new AlertDialog.Builder(this).setTitle("Scan review")
-                        .setMessage(report).setPositiveButton("Close", null).show();
+                if (job.cancelled) return;
+                if (report == null) message("Could not scan. Try a portrait screenshot or MP4 up to 9 MP per frame.");
+                else web.evaluateJavascript("reviewScan(" + report + ")", null);
             });
         }, "dex-scan").start();
     }

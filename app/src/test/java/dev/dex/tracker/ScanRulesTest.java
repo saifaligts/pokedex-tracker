@@ -65,10 +65,11 @@ public class ScanRulesTest {
         ScanRules.Evidence evidence = new ScanRules.Evidence();
         evidence.observe(CAUGHT, 500);
         evidence.observe(UNKNOWN, 700);
-        assertTrue(evidence.summary(2).contains("caught"));
+        assertEquals("caught", evidence.status());
         evidence.observe(UNSEEN, 900);
         evidence.observe(CAUGHT, 1100);
-        assertTrue(evidence.summary(2).contains("conflict"));
-        assertTrue(evidence.summary(2).contains("0.5s"));
+        assertEquals("conflict", evidence.status());
+        assertEquals(500, evidence.firstMs());
+        assertEquals(4, evidence.samples());
     }
 }

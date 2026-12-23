@@ -3,6 +3,10 @@ package dev.dex.tracker;
 import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.Rect;
+import android.graphics.BitmapFactory;
+import java.io.InputStream;
+import org.json.JSONArray;
+import org.json.JSONObject;
 import android.media.MediaMetadataRetriever;
 import android.net.Uri;
 import android.os.Build;
@@ -23,7 +27,27 @@ final class VideoScan {
     private final Map<Integer, ScanRules.Evidence> results = new TreeMap<>();
     volatile boolean cancelled;
 
-    String run(Context context, Uri uri, Consumer<String> progress) throws Exception {
+    JSONObject run(Context context, Uri uri, Consumer<String> progress) throws Exception {
+        String type = context.getContentResolver().getType(uri);
+        if (type != null && type.startsWith("image/")) {
+            BitmapFactory.Options opts = new BitmapFactory.Options();
+            opts.inJustDecodeBounds = true;
+            opts.inSampleSize = 1;
+            try (InputStream in = context.getContentResolver().openInputStream(uri)) {
+                BitmapFactory.decodeStream(in, null, opts);
+            }
+            if (opts.outWidth <= 0 || opts.outHeight <= 0) throw new IllegalArgumentException();
+            while ((long)(opts.outWidth / opts.inSampleSize) * (opts.outHeight / opts.inSampleSize) > 9000000)
+                opts.inSampleSize *= 2;
+            opts.inJustDecodeBounds = false;
+            try (InputStream in = context.getContentResolver().openInputStream(uri);
+                 TextRecognizer reader = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)) {
+                Bitmap frame = BitmapFactory.decodeStream(in, null, opts);
+                if (frame == null) throw new IllegalArgumentException();
+                try { analyze(frame, reader, 0); } finally { frame.recycle(); }
+            }
+            return report(1, 0, 0);
+        }
         MediaMetadataRetriever decoder = new MediaMetadataRetriever();
         int samples = 0, duplicates = 0, skipped = 0;
         int[] previous = null;
@@ -33,7 +57,7 @@ final class VideoScan {
             int width = Integer.parseInt(decoder.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH));
             int height = Integer.parseInt(decoder.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT));
             if (duration <= 0 || width <= 0 || height <= 0 || (long)width * height > 9000000)
-                return "Choose a video up to 9 megapixels per frame.";
+                throw new IllegalArgumentException();
             long step = Math.max(500, (duration + 599) / 600);
             for (long ms = 0; ms < duration && !cancelled; ms += step) {
                 progress.accept("Scanning " + (ms * 100 / duration) + "% · " + results.size() + " IDs");
@@ -43,8 +67,7 @@ final class VideoScan {
                     int[] current = signature(frame);
                     if (ScanRules.duplicate(previous, current)) { duplicates++; continue; }
                     previous = current;
-                    if (isAquaGrid(frame)) inspectAqua(frame, reader, ms);
-                    else inspect(frame, Tasks.await(reader.process(InputImage.fromBitmap(frame, 0))), ms);
+                    analyze(frame, reader, ms);
                     samples++;
                 } finally {
                     frame.recycle();
@@ -53,12 +76,23 @@ final class VideoScan {
         } finally {
             decoder.release();
         }
-        StringBuilder report = new StringBuilder("Estimates only. Nothing saved.\n")
-                .append(samples).append(" analyzed · ").append(duplicates).append(" duplicates · ")
-                .append(skipped).append(" unreadable\n\n");
-        if (results.isEmpty()) report.append("No matching rows. Try a slower recording with three light columns or four aqua columns.");
-        results.forEach((id, evidence) -> report.append(evidence.summary(id)).append('\n'));
-        return report.toString();
+        return report(samples, duplicates, skipped);
+    }
+
+    private void analyze(Bitmap frame, TextRecognizer reader, long ms) throws Exception {
+        if (isAquaGrid(frame)) inspectAqua(frame, reader, ms);
+        else inspect(frame, Tasks.await(reader.process(InputImage.fromBitmap(frame, 0))), ms);
+    }
+
+    private JSONObject report(int analyzed, int duplicates, int skipped) throws org.json.JSONException {
+        JSONArray entries = new JSONArray();
+        for (Map.Entry<Integer, ScanRules.Evidence> item : results.entrySet()) {
+            ScanRules.Evidence e = item.getValue();
+            entries.put(new JSONObject().put("dex_id",item.getKey()).put("status",e.status())
+                    .put("samples",e.samples()).put("ms",e.firstMs()));
+        }
+        return new JSONObject().put("entries", entries).put("analyzed", analyzed)
+                .put("duplicates", duplicates).put("skipped", skipped);
     }
 
     private static Bitmap decode(MediaMetadataRetriever decoder, long us, int w, int h) {

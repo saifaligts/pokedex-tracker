@@ -19,6 +19,27 @@ const Dex = {
     }
     return [...map.values()].sort((a,b)=>a.dex_id-b.dex_id);
   },
+  scanRows(current, observations, lookup) {
+    const saved = new Map(current.map(r => [r.dex_id,r]));
+    const rank = ['unknown','unseen','seen_only','caught'];
+    return observations.map(o => {
+      const old = saved.get(o.dex_id);
+      const identity = old || lookup(o.dex_id);
+      const reliable = rank.indexOf(o.status) > 0;
+      const weaker = old && rank.indexOf(old.status) > rank.indexOf(o.status);
+      return {...o, identity, choice:identity && reliable && !weaker ? o.status : 'skip'};
+    });
+  },
+  applyScan(current, review) {
+    const entries = review.filter(r => r.choice !== 'skip').map(({identity, choice}) => {
+      if (!identity || !['caught','seen_only','unseen'].includes(choice))
+        throw Error('Check the selected entries.');
+      const {dex_id,name,region} = identity;
+      return {dex_id,name,region,status:choice,caught:choice==='caught',seen:choice!=='unseen'};
+    });
+    if (!entries.length) throw Error('Select at least one entry.');
+    return this.merge(current, {entries});
+  },
   select(rows, region, filter, query) {
     return rows.filter(r => (!region || r.region===region) &&
       (!filter || (filter==='missing' ? !r.caught : r.status===filter)) &&

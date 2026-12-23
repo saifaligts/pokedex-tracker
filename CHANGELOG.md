@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Added screenshot recognition and editable review for both media types. Users can save selected IDs directly into an empty or existing collection. Unknown and conflicting estimates default to Skip.
+- Bundled English species names and region lookup for 1–1025. Added tests for scan merges, corrections, duplicate imports and retained metadata.
+
 - Added four-column aqua grid recognition alongside the three-column preview. The scanner checks number alignment and distinguishes pale sprites, tinted silhouettes and centered number labels. Added synthetic regression tests.
 
 - Added an Android-only, read-only scan preview with local frame sampling, duplicate filtering, bundled OCR and provisional tile estimates. The APK grows to about 44 MiB.

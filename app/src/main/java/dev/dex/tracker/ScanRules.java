@@ -80,10 +80,12 @@ final class ScanRules {
             count++;
         }
 
-        String summary(int id) {
-            String label = conflict ? "conflict" : state.name().toLowerCase(Locale.ROOT).replace('_',' ');
-            return String.format(Locale.ROOT, "#%04d  %s · %d %s · %.1fs",
-                    id, label, count, count == 1 ? "sample" : "samples", first / 1000.0);
+        String status() {
+            return conflict ? "conflict" : state.name().toLowerCase(Locale.ROOT);
         }
+
+        int samples() { return count; }
+        long firstMs() { return first; }
+
     }
 }

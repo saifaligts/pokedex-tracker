@@ -44,3 +44,30 @@ test('partial imports preserve sightings, explicit unseen and optional fields',(
   assert.deepEqual(next.map(row=>row.status),['unseen','seen_only']);
   assert.deepEqual(next,saved);
 });
+
+const species = require('../app/src/main/assets/species');
+test('first scan uses local IDs, skips uncertain and unsupported labels',()=>{
+  const observations = ['caught','seen_only','unseen','unknown','conflict'].map((status,i)=>({dex_id:i+1,status}));
+  observations.push({dex_id:9999,status:'caught'});
+  const review = Dex.scanRows([],observations,species);
+  assert.deepEqual(review.map(r=>r.choice),['caught','seen_only','unseen','skip','skip','skip']);
+  const saved = Dex.applyScan([],review);
+  assert.equal(saved[0].name,'Bulbasaur');
+  assert.equal(Dex.select(saved,'Kanto','missing','').length,2);
+  assert.equal(species(152).region,'Johto');
+  assert.equal(species(1025).region,'Paldea');
+  assert.deepEqual(Dex.applyScan(saved,review),saved);
+});
+test('scan edits retain imported names, catches, sightings and metadata',()=>{
+  const current = Dex.merge([], {entries:[{...a,shiny:true},b]});
+  const review = Dex.scanRows(current,[{dex_id:1,status:'unseen'},{dex_id:2,status:'unseen'}],species);
+  assert.ok(review.every(r=>r.choice==='skip'));
+  assert.throws(()=>Dex.applyScan(current,review));
+  review[0].choice='unseen';
+  review[1].choice='caught';
+  const saved = Dex.applyScan(current,review);
+  assert.deepEqual(saved[0],current[0]);
+  assert.equal(saved[1].status,'caught');
+  assert.equal(saved[1].name,b.name);
+  assert.deepEqual(current,rows.map((r,i)=>i?r:{...r,shiny:true}));
+});
