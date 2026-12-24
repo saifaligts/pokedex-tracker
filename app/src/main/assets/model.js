@@ -128,6 +128,12 @@ const Dex = {
     for (const row of rows) byId.set(row.dex_id,row);
     return [...byId.values()].map(r=>this.effective(r));
   },
+  widgetProgress(rows, catalogue) {
+    const known = new Set(catalogue.map(entry=>entry.dex_id));
+    const released = entry=>known.has(entry.dex_id) && releaseTable.status(entry.dex_id)==='released';
+    const stats = this.progress(rows,catalogue,released).get('');
+    return {caught:stats.caught,seen:stats.seen_only,total:stats.total};
+  },
   progress(rows, catalogue, include = () => true) {
     const groups = new Map();
     for (const entry of this.overlay(rows,catalogue)) {

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added the Pokédex progress home screen widget. It shows released-species completion and seen-only counts and opens the tracker on tap.
+
 - Sample scrolling recordings more frequently, check the final frame, flag gaps and skip single-frame video estimates, unclear results and conflicts by default. Screenshots still support one clear reading.
 
 ## 0.1.0-beta.8 — 2026-12-24

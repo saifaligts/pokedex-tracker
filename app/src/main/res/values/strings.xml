@@ -1,0 +1,7 @@
+<resources>
+    <string name="widget_name">Pokédex progress</string>
+    <string name="widget_title">Released Pokémon</string>
+    <string name="widget_open">Tap to load progress</string>
+    <string name="widget_count">%1$d / %2$d caught</string>
+    <string name="widget_detail">%1$.1f%% complete · %2$d seen only</string>
+</resources>

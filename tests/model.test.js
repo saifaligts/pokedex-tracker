@@ -130,3 +130,11 @@ test('single-frame estimates need review and gaps only cover observed regions',(
   assert.deepEqual(Dex.scanGaps(review),['#2','#4–6']);
   assert.deepEqual(Dex.applyScan([],review).map(row=>row.dex_id),[3,7,12]);
 });
+
+test('widget counts all released species and refreshes after edits and reset',()=>{
+  const catalogue=[1,2,3,490].map(dex_id=>({dex_id,region:'Example'}));
+  const saved=[...rows,{dex_id:490,caught:true,status:'caught'},{dex_id:1100,caught:true,status:'caught'}];
+  assert.deepEqual(Dex.widgetProgress(saved,catalogue),{caught:1,seen:1,total:3});
+  assert.deepEqual(Dex.widgetProgress([{...a,status:'caught'}],catalogue),{caught:1,seen:0,total:3});
+  assert.deepEqual(Dex.widgetProgress([],catalogue),{caught:0,seen:0,total:3});
+});

@@ -16,9 +16,17 @@ function save(next, source, repair=null) {
   try { ProgressHistory.record(localStorage,rows,next,source,Dex); }
   catch { alert('Collection saved. This change could not be added to history.'); }
   rows=next;
+  publishProgress();
   render();
 }
 const catalogue = speciesNames.map((_,i) => species(i+1));
+function publishProgress() {
+  if (storageLocked || typeof window.Android?.updateProgress!=='function') return;
+  const stats=Dex.widgetProgress(rows,catalogue);
+  try { Android.updateProgress(stats.caught,stats.seen,stats.total); }
+  catch { hint('Widget refresh failed. Reopen the tracker to retry.'); }
+}
+publishProgress();
 const releaseNames = {released:'Released',unreleased:'Unreleased',unknown:'Release unknown'};
 el('asof').textContent = 'Species debuts · '+Releases.date+' · Includes past events';
 el('release').onchange = render;
@@ -233,6 +241,7 @@ el('clearData').onclick=()=>{
   rows=[];
   baseline=null;
   storageLocked=false;
+  publishProgress();
   el('undo').hidden=el('formats').hidden=true;
   el('eventForm').reset();
   el('eventList').replaceChildren();

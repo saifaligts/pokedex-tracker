@@ -50,6 +50,9 @@ public class MainActivity extends Activity {
     }
 
     public class Documents {
+        @JavascriptInterface public void updateProgress(int caught, int seen, int total) {
+            ProgressWidget.publish(getApplicationContext(), caught, seen, total);
+        }
         @JavascriptInterface public void scanMedia() {
             runOnUiThread(() -> {
                 if (activeScan == null)

@@ -177,3 +177,11 @@ Open **Eggs** for current and upcoming hatch pools. Choose a distance, source or
 Use **Add a local egg pool** to save new dates and Pokédex numbers. Include the source in the event name. Older local egg events appear under **Unspecified distance**. Manage entries in Events.
 
 The December 24, 2026 offline snapshot uses [Leek Duck’s hatch list](https://leekduck.com/eggs/) and [GO Hub’s egg guide](https://pokemongohub.net/post/guide/pokemon-go-eggs/). Seasonal entries expire on March 1, 2027 at 10 am device time. The guide shows the Chingling boost alongside the usual pool and assumes the announced New Year’s list replaces standard 2 km hatches during that event. See [Daydream Destinations](https://pokemongo.com/seasons/daydream-destinations), [Chingling Hatch Day](https://www.pokemongo.com/en/news/chingling-hatch-day-2026) and [New Year’s 2027](https://www.pokemongo.com/en/news/new-years-2027).
+
+### Reviewing fast scrolls
+
+Short recordings are sampled every 200 ms plus the final position. Longer recordings use up to 1,201 sample positions. More frequent OCR can increase scan time. The **Needs review** filter shows conflicting, unclear and single-frame video estimates. These start as **Skip** in Merge and Replace region. A screenshot still needs only one clear reading. The review header lists up to five gaps between detected IDs in each region. Check those sections with another slow recording or a screenshot. Gaps never create collection entries.
+
+### Home screen widget
+
+Open the tracker once after installing or updating. Long-press the Android home screen, choose **Widgets**, find your tracker app and place **Pokédex progress**. Tap the widget to open the app. It uses the released catalogue across all regions regardless of screen filters, so compare it with **Released only**. The widget caches aggregate counts on the device and refreshes when the tracker loads, saves or clears collection data.
