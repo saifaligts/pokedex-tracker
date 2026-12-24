@@ -184,9 +184,9 @@ progress{width:100%;accent-color:#6ce6bf}nav{margin-top:14px}select{flex:1}input
 <nav><select id="mode" aria-label="Scan action"><option value="merge">Merge</option><option value="compare">Compare</option><option value="replace">Replace region</option></select>
 <select id="target" aria-label="Region to review"></select></nav>
 <p id="counts"></p><small id="frames"></small>
-<p id="reviewHelp"></p>
+<small id="scanWarnings"></small><p id="reviewHelp"></p>
 <label id="verification" hidden><input type="checkbox" id="verified" style="width:auto"> I verified these changes against the recording.</label>
-<select id="subset" aria-label="Review filter"><option value="">All estimates</option><option value="diff">Differences</option><option value="missing">Missing</option><option value="skip">Skipped</option><option value="caught">Caught</option></select>
+<select id="subset" aria-label="Review filter"><option value="">All estimates</option><option value="review">Needs review</option><option value="diff">Differences</option><option value="missing">Missing</option><option value="skip">Skipped</option><option value="caught">Caught</option></select>
 <small id="scanError" role="alert"></small></div>
 <div id="estimates"></div></div></div>
 <script src="releases.js"></script><script src="species.js"></script><script src="model.js"></script><script src="backup.js"></script><script src="history.js"></script><script src="acquisition.js"></script><script src="travel.js"></script><script src="events.js"></script><script src="ui.js"></script></html>

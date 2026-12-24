@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Sample scrolling recordings more frequently, check the final frame, flag gaps and skip single-frame video estimates, unclear results and conflicts by default. Screenshots still support one clear reading.
+
 ## 0.1.0-beta.8 — 2026-12-24
 
 - Added Eggs with offline seasonal and event hatch lists, source and distance filters, regional form labels and collection matches. Local egg events can specify distance.

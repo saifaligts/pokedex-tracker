@@ -8,11 +8,17 @@ final class ScanRules {
 
     static int number(String text) {
         if (!text.matches("#?[0-9]{3,4}")) return 0;
-        return Integer.parseInt(text.replace("#", ""));
+        int id = Integer.parseInt(text.replace("#", ""));
+        return id <= 1025 ? id : 0;
+    }
+
+    // Bound OCR work on long recordings while sampling short scrolls at 5 fps.
+    static long stepMs(long duration) {
+        return Math.max(200, (duration + 1199) / 1200);
     }
 
     static boolean adjacent(int id, int x, int y, int other, int ox, int oy, int pitch) {
-        return Math.abs(other - id) == 1 && Math.abs(oy - y) < pitch / 8
+        return (Math.abs(other - id) == 1 || Math.abs(other - id) == 2) && Math.abs(oy - y) < pitch / 8
                 && Math.abs((ox - x) - (other - id) * pitch) < pitch / 4;
     }
 
@@ -71,12 +77,19 @@ final class ScanRules {
         private State state = State.UNKNOWN;
         private int count;
         private long first;
+        private long lastClear = -1;
+        private int clear;
         private boolean conflict;
 
         void observe(State next, long ms) {
             if (count == 0) first = ms;
             if (state != State.UNKNOWN && next != State.UNKNOWN && state != next) conflict = true;
-            if (next != State.UNKNOWN) state = next;
+            if (next != State.UNKNOWN) {
+                if (clear == 0) first = ms;
+                if (lastClear != ms) clear++;
+                lastClear = ms;
+                state = next;
+            }
             count++;
         }
 
@@ -84,6 +97,10 @@ final class ScanRules {
             return conflict ? "conflict" : state.name().toLowerCase(Locale.ROOT);
         }
 
+        int clearSamples() { return clear; }
+        boolean needsReview(boolean video) {
+            return conflict || clear == 0 || (video && clear < 2);
+        }
         int samples() { return count; }
         long firstMs() { return first; }
 

@@ -122,3 +122,11 @@ test('release filters preserve progress even if a saved catch contradicts the sn
   assert.equal(stats('unknown').caught,1);
   assert.equal(JSON.stringify(saved),before);
 });
+
+test('single-frame estimates need review and gaps only cover observed regions',()=>{
+  const observations=[1,3,7,12].map(dex_id=>({dex_id,status:'caught',review:dex_id===1}));
+  const review=Dex.scanRows([],observations,id=>({dex_id:id,name:'Example',region:id===12?'B':'A'}));
+  assert.equal(review[0].choice,'skip');
+  assert.deepEqual(Dex.scanGaps(review),['#2','#4–6']);
+  assert.deepEqual(Dex.applyScan([],review).map(row=>row.dex_id),[3,7,12]);
+});

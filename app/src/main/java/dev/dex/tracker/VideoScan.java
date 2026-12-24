@@ -46,7 +46,7 @@ final class VideoScan {
                 if (frame == null) throw new IllegalArgumentException();
                 try { analyze(frame, reader, 0); } finally { frame.recycle(); }
             }
-            return report(1, 0, 0);
+            return report(1, 0, 0, false);
         }
         MediaMetadataRetriever decoder = new MediaMetadataRetriever();
         int samples = 0, duplicates = 0, skipped = 0;
@@ -58,8 +58,10 @@ final class VideoScan {
             int height = Integer.parseInt(decoder.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT));
             if (duration <= 0 || width <= 0 || height <= 0 || (long)width * height > 9000000)
                 throw new IllegalArgumentException();
-            long step = Math.max(500, (duration + 599) / 600);
-            for (long ms = 0; ms < duration && !cancelled; ms += step) {
+            long step = ScanRules.stepMs(duration);
+            for (long tick = 0; tick < duration - 1 + step && !cancelled; tick += step) {
+                // Always inspect the final position, even on a short flick.
+                long ms = Math.min(tick, duration - 1);
                 progress.accept("Scanning " + (ms * 100 / duration) + "% · " + results.size() + " IDs");
                 Bitmap frame = decode(decoder, ms * 1000, width, height);
                 if (frame == null) { skipped++; continue; }
@@ -76,7 +78,7 @@ final class VideoScan {
         } finally {
             decoder.release();
         }
-        return report(samples, duplicates, skipped);
+        return report(samples, duplicates, skipped, true);
     }
 
     private void analyze(Bitmap frame, TextRecognizer reader, long ms) throws Exception {
@@ -84,11 +86,12 @@ final class VideoScan {
         else inspect(frame, Tasks.await(reader.process(InputImage.fromBitmap(frame, 0))), ms);
     }
 
-    private JSONObject report(int analyzed, int duplicates, int skipped) throws org.json.JSONException {
+    private JSONObject report(int analyzed, int duplicates, int skipped, boolean video) throws org.json.JSONException {
         JSONArray entries = new JSONArray();
         for (Map.Entry<Integer, ScanRules.Evidence> item : results.entrySet()) {
             ScanRules.Evidence e = item.getValue();
             entries.put(new JSONObject().put("dex_id",item.getKey()).put("status",e.status())
+                    .put("clear",e.clearSamples()).put("review",e.needsReview(video))
                     .put("samples",e.samples()).put("ms",e.firstMs()));
         }
         return new JSONObject().put("entries", entries).put("analyzed", analyzed)

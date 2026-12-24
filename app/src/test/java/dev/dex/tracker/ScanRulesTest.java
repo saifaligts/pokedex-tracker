@@ -72,4 +72,27 @@ public class ScanRulesTest {
         assertEquals(500, evidence.firstMs());
         assertEquals(4, evidence.samples());
     }
+
+    @Test public void scrollSamplingAndLabelsAreBounded() {
+        assertEquals(200, ScanRules.stepMs(10000));
+        assertEquals(1000, ScanRules.stepMs(1200000));
+        assertEquals(0, ScanRules.number("9999"));
+        assertTrue(ScanRules.adjacent(1,100,200,3,500,200,200));
+        assertFalse(ScanRules.adjacent(1,100,200,3,300,200,200));
+    }
+
+    @Test public void requiresDistinctClearFramesForVideo() {
+        ScanRules.Evidence evidence = new ScanRules.Evidence();
+        evidence.observe(UNKNOWN, 0);
+        evidence.observe(CAUGHT, 200);
+        evidence.observe(CAUGHT, 200);
+        assertEquals(200, evidence.firstMs());
+        assertEquals(1, evidence.clearSamples());
+        assertTrue(evidence.needsReview(true));
+        assertFalse(evidence.needsReview(false));
+        evidence.observe(CAUGHT, 400);
+        assertFalse(evidence.needsReview(true));
+        evidence.observe(SEEN_ONLY, 600);
+        assertTrue(evidence.needsReview(true));
+    }
 }

@@ -33,6 +33,21 @@ const Dex = {
     }
     return [...map.values()].sort((a,b)=>a.dex_id-b.dex_id);
   },
+  scanGaps(entries) {
+    const last = new Map();
+    const gaps = [];
+    for (const entry of [...entries].sort((a,b)=>a.dex_id-b.dex_id)) {
+      const region = entry.identity?.region;
+      if (!region) continue;
+      const previous = last.get(region);
+      if (previous && entry.dex_id > previous+1) {
+        const start=previous+1, end=entry.dex_id-1;
+        gaps.push(start===end ? '#'+start : '#'+start+'–'+end);
+      }
+      last.set(region,entry.dex_id);
+    }
+    return gaps;
+  },
   scanRows(current, observations, lookup) {
     const saved = new Map(current.map(r => [r.dex_id,r]));
     const rank = ['unknown','unseen','seen_only','caught'];
@@ -40,7 +55,7 @@ const Dex = {
       const o = this.effective(observation);
       const old = saved.get(o.dex_id);
       const identity = old ? this.effective(old) : lookup(o.dex_id);
-      const reliable = rank.indexOf(o.status) > 0;
+      const reliable = !o.review && rank.indexOf(o.status) > 0;
       const weaker = old && rank.indexOf(identity.status) > rank.indexOf(o.status);
       return {...o, identity, choice:identity && reliable && !weaker ? o.status : 'skip'};
     });

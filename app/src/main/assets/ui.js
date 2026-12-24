@@ -288,7 +288,7 @@ function reviewScan(report) {
   if (!report.entries.length) return hint('No IDs found. Try a clear portrait capture of the Pokémon grid.');
   const merge = Dex.scanRows(rows,report.entries,species);
   // Keep corrections separate so switching modes cannot enable a downgrade in Merge.
-  const replacement = merge.map(r=>({...r,choice:r.identity && ['caught','seen_only','unseen'].includes(r.status) ? r.status : 'skip'}));
+  const replacement = merge.map(r=>({...r,choice:!r.review && r.identity && ['caught','seen_only','unseen'].includes(r.status) ? r.status : 'skip'}));
   const regions = [...new Set(merge.map(r=>r.identity?.region).filter(Boolean))];
   const labels = {caught:'Caught',seen_only:'Seen only',unseen:'Unseen',skip:'Skip',unknown:'Unknown',conflict:'Conflict'};
   const panel = el('review'), mode = el('mode'), target = el('target'), subset = el('subset');
@@ -330,6 +330,7 @@ function reviewScan(report) {
     const differences = new Set(view.different);
     for (const r of view.selected) {
       const value = compare ? r.status : r.choice;
+      if (filter==='review' && !r.review) continue;
       if (filter==='diff' && !differences.has(r)) continue;
       if (filter==='missing' && !missing(value)) continue;
       if (filter==='caught' && value!=='caught') continue;
@@ -340,7 +341,7 @@ function reviewScan(report) {
       label.textContent = name;
       const note = document.createElement('small');
       note.textContent = (r.identity?.region || 'Unknown')+' · '+releaseNames[Releases.status(r.dex_id)]+
-        ' · '+r.samples+'× at '+(r.ms/1000).toFixed(1)+'s';
+        ' · '+(r.review ? 'Check · ' : '')+(r.clear ?? r.samples)+' clear at '+(r.ms/1000).toFixed(1)+'s';
       const states = document.createElement('small');
       states.textContent = (r.identity?.status ? 'Saved '+labels[r.identity.status] : 'Not saved')+' → Scan '+labels[r.status];
       label.append(states,note);
@@ -378,6 +379,12 @@ function reviewScan(report) {
     const replace = mode.value==='replace';
     const review = replace ? replacement : merge;
     view = Dex.compareScan(rows,replace && !target.value ? [] : review,target.value);
+    const gaps=Dex.scanGaps(view.selected);
+    const checks=view.selected.filter(r=>r.review).length;
+    el('scanWarnings').textContent=[
+      checks ? checks+' need review · skipped by default' : '',
+      gaps.length ? 'Not scanned: '+gaps.slice(0,5).join(', ')+(gaps.length>5 ? '…' : '') : ''
+    ].filter(Boolean).join(' · ');
     update();
     draw();
   }
