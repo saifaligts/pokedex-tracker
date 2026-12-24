@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.1.0-beta.7 — 2026-12-24
+
 - Added Events with offline encounter matching, local event entry and time filters. Includes selected Winter Holiday and New Year’s encounters. Clearing tracker data also removes local events.
 
 ## 0.1.0-beta.6 — 2026-12-24
