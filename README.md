@@ -157,3 +157,9 @@ Registration records a past catch. Verify current inventory, required forms, can
 Open **Travel**, choose a continent or country and filter by registration status. **Missing** lists saved uncaught entries. **Unrecorded** covers species absent from your scans. A caught species may have other forms to collect. Country results include partial ranges such as Hawaii for Comfey and the New York area for Bouffalant.
 
 The bundled guide covers selected regional species and forms. Boundaries are approximate, and event spawns and raids rotate. The planner uses no GPS or network access. Update the destination groups in `travel.js` alongside the acquisition guide. References include [GO Hub’s regional list](https://pokemongohub.net/post/wiki/regional-pokemon-list/) and [Pokémon GO’s Flabébé evolution guide](https://pokemongo.com/news/valentines-day-event-2022).
+
+### Event tracking
+
+Open **Events** for active and upcoming encounters. Missing means a saved uncaught entry. Unrecorded means there is no saved entry. Registrations count by species across forms and costumes. Times follow the device’s local clock. The tracker refreshes on opening the tab, returning to the app and once per minute while viewing events.
+
+The offline schedule includes selected encounters from [Winter Holiday](https://pokemongo.com/en/news/winter-holiday-2026) and [New Year’s 2027](https://www.pokemongo.com/en/news/new-years-2027) through January 4, 2027. Use **Add a local event** for later announcements. Enter one method per event and separate Pokédex numbers with commas or spaces. Entries marked unreleased stay hidden. Local events are device-only and excluded from collection backups. **Clear tracker data** removes them.

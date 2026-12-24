@@ -53,6 +53,20 @@ progress{width:100%;accent-color:#6ce6bf}nav{margin-top:14px}select{flex:1}input
 #travelPanel article b{font-size:13px;color:#006658}
 #travelPanel article div{min-width:0;overflow-wrap:anywhere}
 @media(max-width:390px){#views button{flex-basis:45%}}
+#eventsPanel h2{font-size:20px}
+#eventsPanel select,#eventsPanel input{display:block;width:100%;margin:6px 0 10px}
+#eventsPanel label{font-size:14px;font-weight:600}
+#eventForm{padding:12px 0}
+#eventForm button{background:#006658;color:white}
+#eventList section{margin-top:16px;padding:16px;overflow-wrap:anywhere}
+#eventList strong{font-size:21px}
+#eventList small{color:#d6f3eb}
+#eventList article{font-size:14px}
+#eventList article span{font-size:13px;color:#006658}
+#eventList button{margin-top:10px}
+#eventError{color:#942d26}
+#views{display:grid;grid-template-columns:repeat(5,1fr)}
+@media(max-width:500px){#views{grid-template-columns:repeat(3,1fr)}}
 </style>
 <div id="tracker"><header><h1>pokedex-tracker</h1><div><button id="backup">Backup</button> <button id="add">Import</button></div></header>
 <div hidden id="formats"><p>Export all saved entries, including filtered rows.</p>
@@ -64,9 +78,26 @@ progress{width:100%;accent-color:#6ce6bf}nav{margin-top:14px}select{flex:1}input
 </select><span id="scope"></span><strong id="total"></strong><progress id="bar"></progress><div id="detail"></div><small id="asof"></small></section>
 <button id="scan" style="width:100%;margin-top:12px" hidden>Scan screenshot or recording</button>
 <button id="undo" hidden>Undo last region repair</button>
-<nav id="views" aria-label="View"><button id="entries">Collection</button><button id="regions">Regions</button><button id="travelTab" aria-pressed="false">Travel</button><button id="historyTab">History</button></nav>
-<details><summary>Manage data</summary><p>Use Backup to export collection entries before clearing this device. Backups exclude history and repair undo.</p><button id="clearData">Clear tracker data…</button></details>
+<nav id="views" aria-label="View"><button id="entries">Collection</button><button id="regions">Regions</button><button id="travelTab" aria-pressed="false">Travel</button><button id="eventsTab" aria-pressed="false">Events</button><button id="historyTab">History</button></nav>
+<details><summary>Manage data</summary><p>Use Backup to export collection entries before clearing this device. Backups exclude local events, history and repair undo.</p><button id="clearData">Clear tracker data…</button></details>
 <div id="message" role="status"></div>
+<div id="eventsPanel" hidden>
+<h2>Event encounters</h2>
+<select id="eventPeriod" aria-label="Event dates"><option value="">Active and upcoming</option><option>Active</option><option>Upcoming</option><option>Ended</option></select>
+<select id="eventStatus" aria-label="Event registrations"><option value="">Missing and unrecorded</option><option>Missing</option><option>Unrecorded</option><option>Caught</option><option value="all">All species</option></select>
+<small>Selected encounters through Jan 4, 2027 · Device local time · Registrations count across forms</small>
+<details id="addEvent"><summary>Add a local event</summary>
+<form id="eventForm">
+<label>Event name<input required maxlength="80" id="eventName"></label>
+<label>Starts<input required type="datetime-local" id="eventStart"></label>
+<label>Ends<input required type="datetime-local" id="eventEnd"></label>
+<label>Encounter method<select id="eventMethod"><option>Wild</option><option>Raids</option><option>Eggs</option><option>Research</option><option>Other</option></select></label>
+<label>Pokédex numbers<input required id="eventNumbers" placeholder="25, 133, 147"></label>
+<button>Save event</button>
+</form></details>
+<div id="eventError" role="alert"></div>
+<div id="eventList"></div>
+</div>
 <div id="travelPanel" hidden>
 <h2>Regional exclusives</h2>
 <select id="continent" aria-label="Continent"></select>
@@ -120,4 +151,4 @@ progress{width:100%;accent-color:#6ce6bf}nav{margin-top:14px}select{flex:1}input
 <select id="subset" aria-label="Review filter"><option value="">All estimates</option><option value="diff">Differences</option><option value="missing">Missing</option><option value="skip">Skipped</option><option value="caught">Caught</option></select>
 <small id="scanError" role="alert"></small></div>
 <div id="estimates"></div></div></div>
-<script src="releases.js"></script><script src="species.js"></script><script src="model.js"></script><script src="backup.js"></script><script src="history.js"></script><script src="acquisition.js"></script><script src="travel.js"></script><script src="ui.js"></script></html>
+<script src="releases.js"></script><script src="species.js"></script><script src="model.js"></script><script src="backup.js"></script><script src="history.js"></script><script src="acquisition.js"></script><script src="travel.js"></script><script src="events.js"></script><script src="ui.js"></script></html>

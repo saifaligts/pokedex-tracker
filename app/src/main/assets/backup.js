@@ -152,8 +152,9 @@ const Backup = (() => {
       throw error;
     }
   }
-  function clearData(storage, baseline, historyKey) {
+  function clearData(storage, baseline, historyKey, eventsKey) {
     if (storage.getItem('dex1') !== baseline) throw Error('Collection changed. Reload before clearing.');
+    if (eventsKey) storage.removeItem(eventsKey);
     storage.removeItem(historyKey);
     storage.removeItem(undoKey);
     storage.removeItem('dex1');

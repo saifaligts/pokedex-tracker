@@ -26,6 +26,8 @@ function breakdown(stats) {
   return stats.seen_only+' seen only · '+stats.unseen+' unseen · '+stats.unknown+' unknown · '+stats.unrecorded+' unrecorded';
 }
 function showView(dashboard, region='') {
+  el('eventsPanel').hidden=true;
+  el('eventsTab').setAttribute('aria-pressed','false');
   el('travelPanel').hidden=true;
   el('travelTab').setAttribute('aria-pressed','false');
   el('summary').hidden=false;
@@ -47,13 +49,14 @@ el('entries').onclick = () => showView(false);
 function openPanel(panel) {
   for (const id of ['dashboard','collection','summary']) el(id).hidden=true;
   for (const id of ['entries','regions']) el(id).setAttribute('aria-pressed','false');
-  for (const name of ['travel','history']) {
+  for (const name of ['travel','history','events']) {
     el(name+'Panel').hidden=name!==panel;
     el(name+'Tab').setAttribute('aria-pressed',String(name===panel));
   }
   render();
   window.scrollTo(0,0);
 }
+el('eventsTab').onclick=()=>openPanel('events');
 el('historyTab').onclick=()=>openPanel('history');
 el('travelTab').onclick=()=>openPanel('travel');
 el('continent').replaceChildren(new Option('All continents',''),...Travel.continents.map(name=>new Option(name,name)));
@@ -99,6 +102,7 @@ function renderTravel() {
 }
 
 function render(){
+  if (!el('eventsPanel').hidden) return renderEvents();
   if (!el('travelPanel').hidden) return renderTravel();
   if (!el('historyPanel').hidden) return renderHistory();
   const dashboard = !el('dashboard').hidden;
@@ -221,9 +225,9 @@ el('file').onchange=async e=>{
   finally { e.target.value=''; }
 };
 el('clearData').onclick=()=>{
-  if (!confirm('Permanently clear all collection entries, progress history and repair undo on this device? Exported files are kept.')) return;
+  if (!confirm('Permanently clear all collection entries, local events, progress history and repair undo on this device? Exported files are kept.')) return;
   try {
-    Backup.clearData(localStorage,baseline,ProgressHistory.key);
+    Backup.clearData(localStorage,baseline,ProgressHistory.key,Events.key);
   } catch (error) {
     return hint('Clear could not finish. '+error.message);
   }
@@ -231,6 +235,8 @@ el('clearData').onclick=()=>{
   baseline=null;
   storageLocked=false;
   el('undo').hidden=el('formats').hidden=true;
+  el('eventForm').reset();
+  el('eventList').replaceChildren();
   el('clearData').closest('details').open=false;
   showView(false);
   hint('Tracker data cleared.');
@@ -476,3 +482,79 @@ function renderHistory() {
   from.onchange=region.onchange=showChanges;
   setRange();
 }
+
+el('eventPeriod').onchange=el('eventStatus').onchange=renderEvents;
+el('eventForm').onsubmit=event=>{
+  event.preventDefault();
+  try {
+    const entry=Events.custom(el('eventName').value,el('eventStart').value,el('eventEnd').value,
+      el('eventMethod').value,el('eventNumbers').value);
+    const saved=Events.read(localStorage);
+    Events.update(localStorage,saved,[...saved,entry]);
+    el('eventForm').reset();
+    el('addEvent').open=false;
+    el('eventPeriod').value=Date.now()>=Date.parse(entry.end) ? 'Ended' : '';
+    el('eventStatus').value='';
+    renderEvents();
+  } catch(error) {
+    el('eventError').textContent=error.message;
+  }
+};
+
+function renderEvents() {
+  const list=el('eventList');
+  list.replaceChildren();
+  el('eventError').textContent='';
+  let added=[];
+  try { added=Events.read(localStorage); }
+  catch { el('eventError').textContent='Local events could not be read. Showing bundled events.'; }
+  const period=el('eventPeriod').value;
+  const filter=el('eventStatus').value;
+  const format=new Intl.DateTimeFormat(undefined,{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'});
+  for (const event of Events.calendar(rows,added)) {
+    if (period ? event.phase!==period : event.phase==='Ended') continue;
+    const header=document.createElement('section');
+    const title=document.createElement('strong');
+    const dates=document.createElement('small');
+    header.textContent=event.phase;
+    title.textContent=event.name;
+    dates.textContent=format.format(new Date(event.start))+' – '+format.format(new Date(event.end));
+    const counts=['Missing','Unrecorded','Caught'].map(status=>
+      event.targets.filter(target=>target.status===status).length+' '+status.toLowerCase());
+    header.append(title,counts.join(' · '),dates);
+    if (event.index!==undefined) {
+      const remove=document.createElement('button');
+      remove.textContent='Remove local event';
+      remove.onclick=()=>{
+        if (!confirm('Remove '+event.name+' from this device?')) return;
+        try {
+          Events.update(localStorage,added,added.filter((_,index)=>index!==event.index));
+          renderEvents();
+        } catch(error) { el('eventError').textContent=error.message; }
+      };
+      header.append(remove);
+    }
+    list.append(header);
+    const matches=event.targets.filter(target=>filter==='all' ||
+      (filter ? target.status===filter : target.status!=='Caught'));
+    if (!matches.length) list.append('No matching encounters.');
+    for (const target of matches) {
+      const article=document.createElement('article');
+      const label=document.createElement('div');
+      const method=document.createElement('small');
+      const status=document.createElement('span');
+      label.textContent='#'+String(target.id).padStart(4,'0')+'  '+target.name;
+      method.textContent=target.methods.join(' · ');
+      status.textContent=target.status;
+      label.append(method);
+      article.append(label,status);
+      list.append(article);
+    }
+  }
+  if (!list.childElementCount) list.textContent='No events for these dates. Add a local event or change the date filter.';
+}
+function refreshEvents() {
+  if (!document.hidden && !el('eventsPanel').hidden) renderEvents();
+}
+document.addEventListener('visibilitychange',refreshEvents);
+setInterval(refreshEvents,60000);

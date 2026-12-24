@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added Events with offline encounter matching, local event entry and time filters. Includes selected Winter Holiday and New Year’s encounters. Clearing tracker data also removes local events.
+
 ## 0.1.0-beta.6 — 2026-12-24
 
 - Added Travel, an offline planner for regional exclusives. Filter by continent, country or territory and registration status. Check local forms, encounter methods and regional evolution requirements.
