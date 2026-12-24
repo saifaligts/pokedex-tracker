@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.1.0-beta.8 — 2026-12-24
+
 - Added Eggs with offline seasonal and event hatch lists, source and distance filters, regional form labels and collection matches. Local egg events can specify distance.
 
 - Added Raids with current and upcoming bosses, rotation dates, tier and collection filters, and locally saved raid schedules. Bundled coverage runs through January 5, 2027.
