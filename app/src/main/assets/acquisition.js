@@ -127,6 +127,127 @@ const Acquisition = (() => {
     884:'Gigantamax Max Battles',890:'GO Pass during Max Finale',946:'Event Incense',
     960:'Look near beach habitats',999:'Use a Coin Bag'
   };
+  // Standard costs by target ID from PoGo API. Omit conflicting form requirements.
+  const candy = new Map();
+  for (const id of [
+    11,14,17,266,268,294,520
+  ]) candy.set(id,12);
+  for (const id of [
+    2,5,8,20,25,30,33,35,39,42,44,61,64,67,70,75,82,93,
+    106,107,112,113,117,124,125,126,134,135,136,148,153,156,159,162,166,176,
+    180,183,184,188,196,197,202,221,233,237,247,253,256,259,271,274,281,288,
+    305,315,329,356,364,372,375,388,391,394,397,404,444,470,471,496,499,502,
+    507,536,541,544,552,575,578,583,600,603,608,611,634,651,654,657,662,665,
+    670,680,700,705,723,726,729,732,737,762,783,790,811,814,817,822,825,838,
+    857,860,886,907,910,913,918,922,929,933,958,997
+  ]) candy.set(id,25);
+  for (const id of [
+    12,15,18,22,24,26,28,36,38,40,47,49,51,53,55,57,59,73,
+    78,80,85,87,89,91,97,99,101,103,105,110,119,121,122,139,141,143,
+    164,168,171,178,185,192,195,205,208,210,212,217,219,224,226,229,232,242,
+    262,267,269,277,279,284,286,291,295,297,301,308,310,317,319,323,326,332,
+    340,342,344,346,348,354,358,367,368,400,402,409,411,413,414,416,419,421,
+    423,426,428,432,435,437,448,450,452,454,457,460,476,505,510,512,514,516,
+    518,521,523,525,528,530,533,547,549,555,558,560,563,565,567,569,571,573,
+    581,586,591,593,596,598,606,614,620,623,625,628,630,660,673,675,683,685,
+    687,689,691,693,695,697,699,713,735,740,743,748,750,752,754,756,758,770,
+    820,828,830,832,834,836,844,847,851,853,863,864,865,866,867,869,879,904,
+    920,925,927,936,937,939,941,943,945,947,949,952,954,956,961,964,966,970,
+    972,975,980,982
+  ]) candy.set(id,50);
+  for (const id of [
+    3,6,9,31,34,45,62,65,68,71,76,94,149,154,157,160,169,181,
+    182,186,189,230,248,254,257,260,272,275,282,289,306,330,350,362,365,373,
+    376,389,392,395,398,405,407,424,429,430,445,461,462,463,464,465,466,467,
+    468,469,472,473,474,475,477,478,497,500,503,508,537,542,545,553,576,579,
+    584,601,604,609,612,635,652,655,658,663,666,671,681,706,724,727,730,733,
+    738,763,784,791,792,812,815,818,823,826,839,858,861,862,887,901,903,908,
+    911,914,923,930,934,959,979,983,998
+  ]) candy.set(id,100);
+  for (const id of [
+    526,534,589,617,709,711,773,804,841,842,892,1011
+  ]) candy.set(id,200);
+  for (const id of [
+    130,321,334,637,715,760,768,809,849,873,1019
+  ]) candy.set(id,400);
+  const conditions = {
+    65:"Free after trade",
+    68:"Free after trade",
+    76:"Free after trade",
+    94:"Free after trade",
+    113:"15 km as buddy",
+    122:"15 km as buddy",
+    182:"Sun Stone",
+    185:"15 km as buddy",
+    186:"King's Rock",
+    192:"Sun Stone",
+    196:"10 km as buddy · Daytime",
+    197:"10 km as buddy · Nighttime",
+    208:"Metal Coat",
+    212:"Metal Coat",
+    230:"Dragon Scale",
+    233:"Upgrade",
+    350:"20 km as buddy",
+    407:"Sinnoh Stone",
+    413:"Female",
+    414:"Male",
+    416:"Female",
+    424:"Sinnoh Stone",
+    429:"Sinnoh Stone",
+    430:"Sinnoh Stone",
+    461:"Sinnoh Stone",
+    462:"Magnetic Lure Module",
+    463:"Sinnoh Stone",
+    464:"Sinnoh Stone",
+    465:"Sinnoh Stone",
+    466:"Sinnoh Stone",
+    467:"Sinnoh Stone",
+    468:"Sinnoh Stone",
+    469:"Sinnoh Stone",
+    470:"Mossy Lure Module",
+    471:"Glacial Lure Module",
+    472:"Sinnoh Stone",
+    473:"Sinnoh Stone",
+    474:"Sinnoh Stone",
+    475:"Sinnoh Stone · Male",
+    476:"Magnetic Lure Module",
+    477:"Sinnoh Stone",
+    478:"Sinnoh Stone · Female",
+    512:"Unova Stone",
+    514:"Unova Stone",
+    516:"Unova Stone",
+    518:"Unova Stone",
+    526:"Free after trade",
+    528:"1 km as buddy",
+    534:"Free after trade",
+    547:"Sun Stone",
+    549:"Sun Stone",
+    573:"Unova Stone",
+    589:"Free after trade",
+    604:"Unova Stone",
+    609:"Unova Stone",
+    617:"Free after trade",
+    687:"Turn phone upside down",
+    695:"Sun Stone",
+    697:"Daytime",
+    699:"Nighttime",
+    706:"Rain or Rainy Lure Module",
+    709:"Free after trade",
+    711:"Free after trade",
+    735:"Daytime",
+    738:"Magnetic Lure Module",
+    740:"Glacial Lure Module",
+    754:"Daytime",
+    758:"Female",
+    791:"Daytime",
+    792:"Nighttime",
+    841:"Tart Apple",
+    842:"Sweet Apple",
+    873:"Nighttime",
+    903:"Daytime",
+    923:"25 km as buddy",
+    1011:"Syrupy Apple"
+  };
   function guide(row) {
     const id=row.dex_id;
     const methods=[];
@@ -146,6 +267,25 @@ const Acquisition = (() => {
       .map(row=>({row,methods:guide(row)}))
       .filter(({methods})=>!method || methods.some(route=>route.name===method));
   }
-  return {guide,missing};
+  function recommendations(entries, collection, registeredOnly) {
+    const caught = new Set(collection.filter(row=>row.caught && releases.status(row.dex_id)==='released')
+      .map(row=>row.dex_id));
+    const plans = [];
+    for (const entry of entries) {
+      const row = entry.row;
+      const id = row.dex_id;
+      const source = parents[id];
+      const registered = caught.has(source);
+      if (registeredOnly && !registered) continue;
+      const cost = row.standard_candy ?? candy.get(id);
+      const name = source && lookup(source).name;
+      const details = [name ? name+(registered ? ' registered' : ' registration unconfirmed') : 'Source unknown'];
+      if (cost != null && cost !== '') details.push(cost+' candy');
+      if (row.requirement || conditions[id]) details.push(row.requirement || conditions[id]);
+      plans.push({...entry,registered,summary:details.join(' · ')});
+    }
+    return plans.sort((a,b)=>Number(b.registered)-Number(a.registered));
+  }
+  return {guide,missing,recommendations};
 })();
 if (typeof module !== 'undefined') module.exports=Acquisition;

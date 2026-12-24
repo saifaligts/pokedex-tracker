@@ -145,3 +145,9 @@ Open **Collection → Missing**. Choose a method, region or release status and s
 By default the list uses saved uncaught entries, including unknown sightings. **Include unrecorded species** also shows catalogue gaps as read-only suggestions, counted separately. Unreleased species remain locked as Unseen and have no suggested routes. Browsing never adds rows to storage, exports or history.
 
 The offline guide in `app/src/main/assets/acquisition.js` is a curated species-level snapshot, not a live rotation schedule or exhaustive form guide. Sources include [PoGo API](https://pogoapi.net/documentation/) (evolution links, nests, Community Days, babies and past encounters), [GO Hub regional locations](https://pokemongohub.net/post/wiki/regional-pokemon-list/), [GO Fest research](https://leekduck.com/gofest-2026/special-research/) and [Pokémon GO event announcements](https://pokemongo.com/news), including [Sinnoh](https://pokemongo.com/news/sinnoh-celebration-event-2021), [Unova](https://pokemongo.com/news/unova-celebration-event-2021) and [Water Festival](https://pokemongo.com/news/water-festival-2025). When updating releases, verify new routes against event announcements and run the catalogue coverage test.
+
+### Evolution recommendations
+
+Choose **Collection → Missing → Evolution**. Targets whose immediate source species is registered appear first. Select **Only show evolutions from registered species** to narrow the list. The tracker checks all regions for sources, even when filtering targets by region. Use **Include unrecorded species** to explore gaps in partial scans.
+
+Registration records a past catch. Verify current inventory, required forms, candy and special tasks in Pokémon GO. Imported costs and requirements take priority over estimates from the [PoGo API evolution table](https://pogoapi.net/api/v1/pokemon_evolutions.json). The offline guide omits some conditions and costs, including conflicting form requirements.

@@ -34,6 +34,7 @@ function showView(dashboard, region='') {
   if (!dashboard) {
     el('region').value = region;
     el('method').value = el('filter').value = el('query').value = '';
+    el('registeredOnly').checked=false;
     el('unrecorded').checked=false;
   }
   render();
@@ -95,18 +96,22 @@ function render(){
   const list=el('list');
   list.replaceChildren();
   const results=Dex.select(filter && !planning ? all.filter(r=>r.status) : all,'',filter,el('query').value.trim());
-  const subset=planning ? Acquisition.missing(results,el('method').value,includeUnrecorded)
+  const evolving=planning && el('method').value==='Evolution';
+  el('evolutionOptions').hidden=!evolving;
+  el('pastEncounters').hidden=evolving;
+  let subset=planning ? Acquisition.missing(results,el('method').value,includeUnrecorded)
     : results.map(row=>({row}));
+  if (evolving) subset=Acquisition.recommendations(subset,rows,el('registeredOnly').checked);
   if (planning) {
     const recorded=subset.filter(item=>item.row.status).length;
     el('matches').textContent=recorded+' missing'+(includeUnrecorded ? ' · '+(subset.length-recorded)+' unrecorded' : '');
   }
   if (!subset.length) list.textContent=all.length ? 'No matching entries.' : 'No saved entries here. Scan or import to begin.';
-  for(const {row:r,methods} of subset){
+  for(const {row:r,methods,summary} of subset){
     const article=document.createElement('article'), label=document.createElement('div'), note=document.createElement('small'), button=document.createElement('button');
     label.textContent='#'+String(r.dex_id).padStart(4,'0')+'  '+r.name;
     const release=Releases.status(r.dex_id);
-    const extras=!r.caught && release!=='unreleased' && r.evolve_from
+    const extras=!evolving && !r.caught && release!=='unreleased' && r.evolve_from
       ? [!planning && r.evolve_from,r.requirement,r.standard_candy!=null && r.standard_candy!=='' && r.standard_candy+' candy'].filter(Boolean) : [];
     note.textContent=[r.region,releaseNames[release],...extras].join(' · ');
     label.append(note);
@@ -115,6 +120,11 @@ function render(){
       description.className='route';
       description.textContent=methods.map(m=>m.detail ? m.name+' — '+m.detail : m.name).join(' · ') || 'Method unknown';
       label.append(description);
+      if (summary) {
+        const advice=document.createElement('small');
+        advice.textContent=summary;
+        label.append(advice);
+      }
     }
     if (!r.status) {
       const badge=document.createElement('small');
@@ -195,7 +205,7 @@ for (const format of ['json','csv']) {
     } catch(e) { hint(e.message); }
   };
 }
-for(const id of ['region','filter','query','method','unrecorded']) el(id).oninput=render;
+for(const id of ['region','filter','query','method','unrecorded','registeredOnly']) el(id).oninput=render;
 render();
 
 if (window.Android && typeof Android.scanMedia === 'function') {

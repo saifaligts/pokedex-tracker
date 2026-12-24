@@ -81,7 +81,11 @@ progress{width:100%;accent-color:#6ce6bf}nav{margin-top:14px}select{flex:1}input
 <option value="Regional">Regional restrictions</option><option value="Special">Special encounters</option>
 </select>
 <label><input type="checkbox" id="unrecorded"> Include unrecorded species</label>
-<small>Past encounters only. Events, forms and local availability vary. Check Pokémon GO for current pools and evolution requirements.</small>
+<div id="evolutionOptions" hidden>
+<label><input type="checkbox" id="registeredOnly"> Only show evolutions from registered species</label>
+<small>Registered sources appear first. Check your Pokémon storage, form, candy and any special tasks in Pokémon GO.</small>
+</div>
+<small id="pastEncounters">Past encounters only. Events, forms and local availability vary. Check Pokémon GO for current pools and evolution requirements.</small>
 <small id="matches" role="status"></small>
 </div>
 <input id="query" type="search" placeholder="Search name or number" aria-label="Search">

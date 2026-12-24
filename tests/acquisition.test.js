@@ -42,3 +42,31 @@ test('method selection composes with status, region and search without touching 
   assert.deepEqual(select('Raids'),[387]);
   assert.equal(JSON.stringify(saved),before);
 });
+
+const {recommendations}=require('../app/src/main/assets/acquisition');
+test('evolution priorities use the immediate parent across regions and preserve branching',()=>{
+  const saved=Dex.merge([],{entries:[1,2,3,133,134,135,136,196,197].map(id=>({
+    ...species(id),caught:[1,133,135].includes(id),seen:true
+  }))});
+  const before=JSON.stringify(saved);
+  const targets=missing(saved,'Evolution',false);
+  const plans=recommendations(targets,saved,false);
+  assert.deepEqual(plans.map(p=>p.row.dex_id),[2,134,136,196,197,3]);
+  assert.match(plans[0].summary,/Bulbasaur registered · 25 candy/);
+  const johto=targets.filter(p=>p.row.region==='Johto');
+  assert.deepEqual(recommendations(johto,saved,true).map(p=>p.row.dex_id),[196,197]);
+  assert.match(plans[3].summary,/Daytime/);
+  assert.match(plans[4].summary,/Nighttime/);
+  assert.equal(JSON.stringify(saved),before);
+});
+test('evolution advice respects imported values and unrecorded opt-in',()=>{
+  const rows=[species(212),species(490),{...species(2),status:'unknown',standard_candy:0,requirement:'Example'}];
+  const saved=[{...species(123),caught:true}];
+  assert.equal(missing(rows,'Evolution',false).length,1);
+  const targets=missing(rows,'Evolution',true);
+  const plans=recommendations(targets,saved,false);
+  assert.equal(plans.length,2);
+  assert.match(plans[0].summary,/50 candy · Metal Coat/);
+  assert.match(plans[1].summary,/0 candy · Example/);
+  assert.equal(recommendations(targets,[],true).length,0);
+});
