@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added Raids with current and upcoming bosses, rotation dates, tier and collection filters, and locally saved raid schedules. Bundled coverage runs through January 5, 2027.
+
 ## 0.1.0-beta.7 — 2026-12-24
 
 - Added Events with offline encounter matching, local event entry and time filters. Includes selected Winter Holiday and New Year’s encounters. Clearing tracker data also removes local events.

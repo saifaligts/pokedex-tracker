@@ -39,3 +39,35 @@ test('events persist independently and clear with tracker data',()=>{
   require('../app/src/main/assets/backup').clearData(storage,'[]','history',Events.key);
   assert.deepEqual(Events.read(storage),[]);
 });
+
+test('local raid windows use device time, preserve legacy tiers and exclude other encounters',()=>{
+  const raids=Events.custom('Example',start,end,'Raids','1,2,3,490');
+  const eggs=Events.custom('Egg sample',start,end,'Eggs','4');
+  const rows=[{dex_id:1,caught:true},{dex_id:2,caught:false}];
+  const local=time=>Events.raids(rows,[raids,eggs],Date.parse(time)).filter(b=>b.source.startsWith('Local'));
+  assert.equal(local('2026-12-31T23:59')[0].phase,'Upcoming');
+  assert.deepEqual(local(start).map(b=>[b.phase,b.status]),[
+    ['Active','Caught'],['Active','Missing'],['Active','Unrecorded']
+  ]);
+  assert.deepEqual(local(end),[]);
+});
+
+test('saved tiered rotations survive reloading and work after the bundled schedule ends',()=>{
+  const added=Events.custom('Example','2030-01-02T10:00','2030-01-04T10:00','Mega raids','3');
+  const read=Events.read({getItem:()=>JSON.stringify([added])});
+  const now=Date.parse('2030-01-02T10:00');
+  assert.deepEqual(Events.raids([],[],now),[]);
+  const [boss]=Events.raids([],read,now);
+  assert.equal(boss.tier,'Mega raids');
+  assert.equal(boss.phase,'Active');
+  assert.equal(boss.status,'Unrecorded');
+  assert.match(boss.name,/^Mega /);
+});
+
+test('bundled raid windows expire and keep weekend encounters separate',()=>{
+  const day=time=>Events.raids([],[],Date.parse(time)).filter(b=>b.phase==='Active');
+  assert.ok(day('2026-12-24T12:00').some(b=>b.tier==='5-star raids'));
+  assert.ok(!day('2026-12-24T12:00').some(b=>b.tier==='Shadow 5-star raids'));
+  assert.ok(day('2026-12-26T12:00').some(b=>b.tier==='Shadow 5-star raids'));
+  assert.deepEqual(Events.raids([],[],Date.parse(Events.raidEnd)),[]);
+});

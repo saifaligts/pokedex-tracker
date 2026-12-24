@@ -65,8 +65,15 @@ progress{width:100%;accent-color:#6ce6bf}nav{margin-top:14px}select{flex:1}input
 #eventList article span{font-size:13px;color:#006658}
 #eventList button{margin-top:10px}
 #eventError{color:#942d26}
-#views{display:grid;grid-template-columns:repeat(5,1fr)}
-@media(max-width:500px){#views{grid-template-columns:repeat(3,1fr)}}
+#views{display:grid;grid-template-columns:repeat(6,1fr)}
+@media(max-width:580px){#views{grid-template-columns:repeat(3,1fr)}}
+#raidsPanel section{margin:12px 0;padding:16px}
+#raidsPanel h2{font-size:20px;margin:0 0 6px}
+#raidsPanel select{width:100%;margin-top:7px}
+#raidsPanel article{display:block;overflow-wrap:anywhere}
+#raidsPanel article b{display:block;font-size:17px}
+#raidList .missing{color:#006658;font-weight:700}
+#addRaid{width:100%;margin-top:12px}
 </style>
 <div id="tracker"><header><h1>pokedex-tracker</h1><div><button id="backup">Backup</button> <button id="add">Import</button></div></header>
 <div hidden id="formats"><p>Export all saved entries, including filtered rows.</p>
@@ -78,9 +85,20 @@ progress{width:100%;accent-color:#6ce6bf}nav{margin-top:14px}select{flex:1}input
 </select><span id="scope"></span><strong id="total"></strong><progress id="bar"></progress><div id="detail"></div><small id="asof"></small></section>
 <button id="scan" style="width:100%;margin-top:12px" hidden>Scan screenshot or recording</button>
 <button id="undo" hidden>Undo last region repair</button>
-<nav id="views" aria-label="View"><button id="entries">Collection</button><button id="regions">Regions</button><button id="travelTab" aria-pressed="false">Travel</button><button id="eventsTab" aria-pressed="false">Events</button><button id="historyTab">History</button></nav>
+<nav id="views" aria-label="View"><button id="entries">Collection</button><button id="regions">Regions</button><button id="travelTab" aria-pressed="false">Travel</button><button id="eventsTab" aria-pressed="false">Events</button><button id="raidsTab" aria-pressed="false">Raids</button><button id="historyTab">History</button></nav>
 <details><summary>Manage data</summary><p>Use Backup to export collection entries before clearing this device. Backups exclude local events, history and repair undo.</p><button id="clearData">Clear tracker data…</button></details>
 <div id="message" role="status"></div>
+<div id="raidsPanel" hidden>
+<section><h2>Raid bosses</h2><div id="raidCounts" role="status"></div></section>
+<select id="raidPeriod" aria-label="Rotation"><option value="Active">Current rotation</option><option>Upcoming</option></select>
+<select id="raidTier" aria-label="Raid tier"><option value="">All raid tiers</option></select>
+<select id="raidStatus" aria-label="Boss registration"><option value="">All registrations</option><option>Missing</option><option>Unrecorded</option><option>Caught</option></select>
+<small id="raidCoverage"></small>
+<small>Local rotation times. Check nearby Gyms for individual raids. Registrations count across forms.</small>
+<button id="addRaid">Add a local raid rotation</button>
+<div id="raidError" role="alert"></div>
+<div id="raidList"></div>
+</div>
 <div id="eventsPanel" hidden>
 <h2>Event encounters</h2>
 <select id="eventPeriod" aria-label="Event dates"><option value="">Active and upcoming</option><option>Active</option><option>Upcoming</option><option>Ended</option></select>

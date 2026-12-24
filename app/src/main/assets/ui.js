@@ -26,6 +26,8 @@ function breakdown(stats) {
   return stats.seen_only+' seen only · '+stats.unseen+' unseen · '+stats.unknown+' unknown · '+stats.unrecorded+' unrecorded';
 }
 function showView(dashboard, region='') {
+  el('raidsPanel').hidden=true;
+  el('raidsTab').setAttribute('aria-pressed','false');
   el('eventsPanel').hidden=true;
   el('eventsTab').setAttribute('aria-pressed','false');
   el('travelPanel').hidden=true;
@@ -49,13 +51,14 @@ el('entries').onclick = () => showView(false);
 function openPanel(panel) {
   for (const id of ['dashboard','collection','summary']) el(id).hidden=true;
   for (const id of ['entries','regions']) el(id).setAttribute('aria-pressed','false');
-  for (const name of ['travel','history','events']) {
+  for (const name of ['travel','history','events','raids']) {
     el(name+'Panel').hidden=name!==panel;
     el(name+'Tab').setAttribute('aria-pressed',String(name===panel));
   }
   render();
   window.scrollTo(0,0);
 }
+el('raidsTab').onclick=()=>openPanel('raids');
 el('eventsTab').onclick=()=>openPanel('events');
 el('historyTab').onclick=()=>openPanel('history');
 el('travelTab').onclick=()=>openPanel('travel');
@@ -102,6 +105,7 @@ function renderTravel() {
 }
 
 function render(){
+  if (!el('raidsPanel').hidden) return renderRaids();
   if (!el('eventsPanel').hidden) return renderEvents();
   if (!el('travelPanel').hidden) return renderTravel();
   if (!el('historyPanel').hidden) return renderHistory();
@@ -553,7 +557,54 @@ function renderEvents() {
   }
   if (!list.childElementCount) list.textContent='No events for these dates. Add a local event or change the date filter.';
 }
+for (const tier of Events.raidMethods) {
+  el('raidTier').append(new Option(tier==='Raids' ? 'Unspecified tier' : tier,tier));
+  if (tier!=='Raids') el('eventMethod').append(new Option(tier,tier));
+}
+for (const id of ['raidPeriod','raidTier','raidStatus']) el(id).onchange=renderRaids;
+el('addRaid').onclick=()=>{
+  openPanel('events');
+  el('addEvent').open=true;
+  el('eventMethod').value=el('raidTier').value || 'Raids';
+  el('eventName').focus();
+};
+function renderRaids() {
+  const list=el('raidList');
+  list.replaceChildren();
+  let added=[];
+  el('raidError').textContent='';
+  try { added=Events.read(localStorage); }
+  catch { el('raidError').textContent='Local events could not be read. Showing bundled rotations.'; }
+  const now=Date.now();
+  const format=new Intl.DateTimeFormat(undefined,{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'});
+  const end=new Date(Events.raidEnd);
+  el('raidCoverage').textContent=now>=end.getTime() ? 'Bundled schedule ended '+format.format(end)+'. Add local rotations for newer dates.' :
+    'Offline schedule through '+format.format(end);
+  const period=el('raidPeriod').value;
+  const tier=el('raidTier').value;
+  const status=el('raidStatus').value;
+  const rotations=Events.raids(rows,added,now).filter(boss=>boss.phase===period && (!tier || boss.tier===tier));
+  const species=new Map(rotations.map(boss=>[boss.id,boss.status]));
+  const statuses=[...species.values()];
+  el('raidCounts').textContent=['Missing','Unrecorded','Caught'].map(value=>
+    statuses.filter(item=>item===value).length+' '+value.toLowerCase()).join(' · ');
+  for (const boss of rotations) {
+    if (status && boss.status!==status) continue;
+    const article=document.createElement('article');
+    const title=document.createElement('b');
+    const detail=document.createElement('small');
+    const time=document.createElement('small');
+    title.textContent=boss.name+' · '+boss.status;
+    if (boss.status==='Missing') title.className='missing';
+    detail.textContent=boss.tier+' · '+boss.source;
+    time.textContent=(period==='Active' ? 'Ends ' : format.format(new Date(boss.start))+' – ')+format.format(new Date(boss.end));
+    article.append(title,detail,time);
+    list.append(article);
+  }
+  if (!list.childElementCount) list.textContent='No matching raids in this schedule.';
+}
 function refreshEvents() {
+  if (!document.hidden && !el('raidsPanel').hidden) renderRaids();
   if (!document.hidden && !el('eventsPanel').hidden) renderEvents();
 }
 document.addEventListener('visibilitychange',refreshEvents);
