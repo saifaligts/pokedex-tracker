@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.1.0-beta.5 — 2026-12-24
+
 - Added offline evolution recommendations under Collection → Missing → Evolution. Prioritize registered source species across regions and check standard candy costs and selected evolution conditions.
 
 ## 0.1.0-beta.4 — 2026-12-23
