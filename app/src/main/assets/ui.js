@@ -26,6 +26,8 @@ function breakdown(stats) {
   return stats.seen_only+' seen only · '+stats.unseen+' unseen · '+stats.unknown+' unknown · '+stats.unrecorded+' unrecorded';
 }
 function showView(dashboard, region='') {
+  el('travelPanel').hidden=true;
+  el('travelTab').setAttribute('aria-pressed','false');
   el('summary').hidden=false;
   el('historyPanel').hidden=true;
   el('historyTab').setAttribute('aria-pressed','false');
@@ -42,15 +44,62 @@ function showView(dashboard, region='') {
 }
 el('regions').onclick = () => showView(true);
 el('entries').onclick = () => showView(false);
-el('historyTab').onclick=()=>{
-  for(const id of ['dashboard','collection','summary']) el(id).hidden=true;
-  for(const id of ['entries','regions']) el(id).setAttribute('aria-pressed','false');
-  el('historyPanel').hidden=false;
-  el('historyTab').setAttribute('aria-pressed','true');
-  renderHistory();
+function openPanel(panel) {
+  for (const id of ['dashboard','collection','summary']) el(id).hidden=true;
+  for (const id of ['entries','regions']) el(id).setAttribute('aria-pressed','false');
+  for (const name of ['travel','history']) {
+    el(name+'Panel').hidden=name!==panel;
+    el(name+'Tab').setAttribute('aria-pressed',String(name===panel));
+  }
+  render();
   window.scrollTo(0,0);
+}
+el('historyTab').onclick=()=>openPanel('history');
+el('travelTab').onclick=()=>openPanel('travel');
+el('continent').replaceChildren(new Option('All continents',''),...Travel.continents.map(name=>new Option(name,name)));
+function updateCountries() {
+  const countries=Travel.countries(el('continent').value);
+  el('destination').replaceChildren(new Option('All countries and territories',''),...countries.map(name=>new Option(name,name)));
+}
+updateCountries();
+el('continent').onchange=()=>{
+  updateCountries();
+  renderTravel();
 };
+el('destination').onchange=el('travelStatus').onchange=renderTravel;
+
+function renderTravel() {
+  const continent=el('continent').value;
+  const destination=el('destination').value;
+  const filter=el('travelStatus').value;
+  const plan=Travel.plan(rows,continent,destination);
+  el('placeName').textContent=destination || continent || 'Worldwide';
+  el('travelCounts').textContent=['Caught','Missing','Unrecorded'].map(status=>
+    plan.filter(item=>item.status===status).length+' '+status.toLowerCase()).join(' · ');
+  const list=el('travelList');
+  list.replaceChildren();
+  for (const item of plan) {
+    if (filter && item.status!==filter) continue;
+    const article=document.createElement('article');
+    const label=document.createElement('div');
+    const status=document.createElement('b');
+    label.textContent='#'+String(item.id).padStart(4,'0')+'  '+item.name;
+    status.textContent=item.status;
+    const forms=(destination || continent) ? item.forms.join(' / ') : '';
+    for (const text of [forms,item.region,item.methods.join(' · '),item.evolution]) {
+      if (!text) continue;
+      const note=document.createElement('small');
+      note.textContent=text;
+      label.append(note);
+    }
+    article.append(label,status);
+    list.append(article);
+  }
+  if (!list.childElementCount) list.textContent='No matching regional species.';
+}
+
 function render(){
+  if (!el('travelPanel').hidden) return renderTravel();
   if (!el('historyPanel').hidden) return renderHistory();
   const dashboard = !el('dashboard').hidden;
   const region = dashboard ? '' : el('region').value;

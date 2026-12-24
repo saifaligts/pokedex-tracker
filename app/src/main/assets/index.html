@@ -15,7 +15,7 @@ progress{width:100%;accent-color:#6ce6bf}nav{margin-top:14px}select{flex:1}input
 #review article select{flex:0 0 122px}
 #review p{font-size:14px;margin:8px 0}
 #review button:disabled{opacity:.5}
-#views button{flex:1;color:#165551}
+#views button{flex:1 0 auto;color:#165551;padding:12px 6px}
 #views [aria-pressed=true]{background:#d6f3eb;border-color:#008471}
 #cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,288px),1fr));gap:10px;margin-top:12px}
 #cards button{text-align:left;color:#153939;padding:14px}
@@ -38,13 +38,21 @@ progress{width:100%;accent-color:#6ce6bf}nav{margin-top:14px}select{flex:1}input
 #historyPanel label{display:block;margin:10px 0;font-size:14px;font-weight:600}
 #historyPanel select{display:block;width:100%;margin-top:4px;font-size:15px;font-weight:400}
 #historyChanges b{color:#006658}
-#views button{padding:12px 6px}
 #guide{padding:12px;background:#e0f1eb;border-radius:12px;margin-top:10px}
 #method{width:100%}
 #guide input{width:auto;accent-color:#006658}
 #guide label{display:block;font-size:14px;padding:5px 0}
 #matches,.route{font-weight:600;color:#006658}
 #list article>div{overflow-wrap:anywhere;min-width:0}
+#views{flex-wrap:wrap}
+#travelPanel h2{font-size:20px;margin:16px 0 10px}
+#travelPanel select{display:block;width:100%;margin-top:7px}
+#travelPanel section{padding:16px;margin-top:12px}
+#travelPanel strong{font-size:21px;overflow-wrap:anywhere}
+#travelPanel article{align-items:flex-start}
+#travelPanel article b{font-size:13px;color:#006658}
+#travelPanel article div{min-width:0;overflow-wrap:anywhere}
+@media(max-width:390px){#views button{flex-basis:45%}}
 </style>
 <div id="tracker"><header><h1>pokedex-tracker</h1><div><button id="backup">Backup</button> <button id="add">Import</button></div></header>
 <div hidden id="formats"><p>Export all saved entries, including filtered rows.</p>
@@ -56,9 +64,18 @@ progress{width:100%;accent-color:#6ce6bf}nav{margin-top:14px}select{flex:1}input
 </select><span id="scope"></span><strong id="total"></strong><progress id="bar"></progress><div id="detail"></div><small id="asof"></small></section>
 <button id="scan" style="width:100%;margin-top:12px" hidden>Scan screenshot or recording</button>
 <button id="undo" hidden>Undo last region repair</button>
-<nav id="views" aria-label="View"><button id="entries">Collection</button><button id="regions">Regions</button><button id="historyTab">History</button></nav>
+<nav id="views" aria-label="View"><button id="entries">Collection</button><button id="regions">Regions</button><button id="travelTab" aria-pressed="false">Travel</button><button id="historyTab">History</button></nav>
 <details><summary>Manage data</summary><p>Use Backup to export collection entries before clearing this device. Backups exclude history and repair undo.</p><button id="clearData">Clear tracker data…</button></details>
 <div id="message" role="status"></div>
+<div id="travelPanel" hidden>
+<h2>Regional exclusives</h2>
+<select id="continent" aria-label="Continent"></select>
+<select id="destination" aria-label="Country or territory"></select>
+<section aria-live="polite"><span>TRAVEL PLANNER</span><strong id="placeName"></strong><div id="travelCounts"></div></section>
+<select id="travelStatus" aria-label="Registration status"><option value="">All species</option><option>Missing</option><option>Caught</option><option>Unrecorded</option></select>
+<small>Approximate ranges include parts of each country. Check local spawns and raid rotations in Pokémon GO. Catches count by species across all forms.</small>
+<div id="travelList"></div>
+</div>
 <div id="historyPanel" hidden>
 <p id="historyEmpty">Save a scan, import or status change to start tracking progress.</p>
 <div id="historyControls" hidden>
@@ -103,4 +120,4 @@ progress{width:100%;accent-color:#6ce6bf}nav{margin-top:14px}select{flex:1}input
 <select id="subset" aria-label="Review filter"><option value="">All estimates</option><option value="diff">Differences</option><option value="missing">Missing</option><option value="skip">Skipped</option><option value="caught">Caught</option></select>
 <small id="scanError" role="alert"></small></div>
 <div id="estimates"></div></div></div>
-<script src="releases.js"></script><script src="species.js"></script><script src="model.js"></script><script src="backup.js"></script><script src="history.js"></script><script src="acquisition.js"></script><script src="ui.js"></script></html>
+<script src="releases.js"></script><script src="species.js"></script><script src="model.js"></script><script src="backup.js"></script><script src="history.js"></script><script src="acquisition.js"></script><script src="travel.js"></script><script src="ui.js"></script></html>

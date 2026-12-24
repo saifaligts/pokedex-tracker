@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added Travel, an offline planner for regional exclusives. Filter by continent, country or territory and registration status. Check local forms, encounter methods and regional evolution requirements.
+
 ## 0.1.0-beta.5 — 2026-12-24
 
 - Added offline evolution recommendations under Collection → Missing → Evolution. Prioritize registered source species across regions and check standard candy costs and selected evolution conditions.

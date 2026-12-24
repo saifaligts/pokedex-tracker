@@ -227,6 +227,7 @@ const Acquisition = (() => {
     604:"Unova Stone",
     609:"Unova Stone",
     617:"Free after trade",
+    671:"Earn 20 buddy hearts",
     687:"Turn phone upside down",
     695:"Sun Stone",
     697:"Daytime",
@@ -282,7 +283,7 @@ const Acquisition = (() => {
       const details = [name ? name+(registered ? ' registered' : ' registration unconfirmed') : 'Source unknown'];
       if (cost != null && cost !== '') details.push(cost+' candy');
       if (row.requirement || conditions[id]) details.push(row.requirement || conditions[id]);
-      plans.push({...entry,registered,summary:details.join(' · ')});
+      plans.push({...entry,registered,requirements:details.slice(1),summary:details.join(' · ')});
     }
     return plans.sort((a,b)=>Number(b.registered)-Number(a.registered));
   }

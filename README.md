@@ -151,3 +151,9 @@ The offline guide in `app/src/main/assets/acquisition.js` is a curated species-l
 Choose **Collection → Missing → Evolution**. Targets whose immediate source species is registered appear first. Select **Only show evolutions from registered species** to narrow the list. The tracker checks all regions for sources, even when filtering targets by region. Use **Include unrecorded species** to explore gaps in partial scans.
 
 Registration records a past catch. Verify current inventory, required forms, candy and special tasks in Pokémon GO. Imported costs and requirements take priority over estimates from the [PoGo API evolution table](https://pogoapi.net/api/v1/pokemon_evolutions.json). The offline guide omits some conditions and costs, including conflicting form requirements.
+
+### Regional travel planner
+
+Open **Travel**, choose a continent or country and filter by registration status. **Missing** lists saved uncaught entries. **Unrecorded** covers species absent from your scans. A caught species may have other forms to collect. Country results include partial ranges such as Hawaii for Comfey and the New York area for Bouffalant.
+
+The bundled guide covers selected regional species and forms. Boundaries are approximate, and event spawns and raids rotate. The planner uses no GPS or network access. Update the destination groups in `travel.js` alongside the acquisition guide. References include [GO Hub’s regional list](https://pokemongohub.net/post/wiki/regional-pokemon-list/) and [Pokémon GO’s Flabébé evolution guide](https://pokemongo.com/news/valentines-day-event-2022).
