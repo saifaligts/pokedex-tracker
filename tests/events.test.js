@@ -71,3 +71,36 @@ test('bundled raid windows expire and keep weekend encounters separate',()=>{
   assert.ok(day('2026-12-26T12:00').some(b=>b.tier==='Shadow 5-star raids'));
   assert.deepEqual(Events.raids([],[],Date.parse(Events.raidEnd)),[]);
 });
+
+test('gift and route eggs keep distinct forms and share species registrations',()=>{
+  const rows=[{dex_id:222,caught:true},{dex_id:52,caught:false}];
+  const pools=Events.eggs(rows,[],Date.parse('2026-12-24T12:00')).filter(pool=>pool.method==='7 km eggs');
+  assert.equal(pools.length,2);
+  for (const pool of pools) {
+    const corsola=pool.targets.find(target=>target.id===222);
+    assert.equal(corsola.form,'Galarian');
+    assert.equal(corsola.status,'Caught');
+  }
+  assert.equal(pools.find(pool=>pool.source==='Friend gifts').targets.find(t=>t.id===52).status,'Missing');
+  assert.equal(pools.find(pool=>pool.source.includes('Mateo')).targets.find(t=>t.id===215).form,'Hisuian');
+});
+
+test('event eggs respect local time and replace only the scheduled distance',()=>{
+  const active=time=>Events.eggs([],[],Date.parse(time)).filter(pool=>pool.phase==='Active');
+  const two=time=>active(time).filter(pool=>pool.method==='2 km eggs').map(pool=>pool.source);
+  assert.equal(two('2026-12-26T11:00').length,2);
+  assert.equal(two('2026-12-26T17:00').length,1);
+  assert.deepEqual(two('2026-12-29T10:00'),['Event']);
+  assert.equal(active('2026-12-30T10:00').filter(pool=>pool.method==='5 km eggs').length,2);
+  assert.deepEqual(two('2027-01-04T20:00'),['PokéStops and Gyms']);
+});
+
+test('local egg distances persist alongside legacy egg entries beyond season expiry',()=>{
+  const events=['Eggs','5 km eggs','Raids'].map(method=>
+    Events.custom('Sample','2027-03-01T09:00','2027-03-02T10:00',method,'1,1,490'));
+  const added=Events.read({getItem:()=>JSON.stringify(events)});
+  const pools=Events.eggs([],added,Date.parse(Events.eggEnd));
+  assert.deepEqual(pools.map(pool=>pool.method).sort(),['5 km eggs','Eggs']);
+  assert.ok(pools.every(pool=>pool.targets.length===1 && pool.targets[0].status==='Unrecorded'));
+  assert.deepEqual(Events.eggs([],added,Date.parse('2027-03-02T10:00')),[]);
+});

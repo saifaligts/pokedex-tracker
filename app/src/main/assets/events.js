@@ -8,7 +8,8 @@ const Events = (() => {
       Wild:[225,582,615,114,194], '1-star raids':[702,831,837],
       '3-star raids':[185,465,737,980], 'Field research':[220,225,974]
     }},
-    {name:'New Year’s 2027',start:'2026-12-29T10:00',end:'2027-01-04T20:00',routes:{
+    {name:'Chingling Hatch Day',start:'2026-12-26T11:00',end:'2026-12-26T17:00',routes:{'2 km eggs':[433]}},
+    {name:'New Year’s 2027',replacesStandardEggs:true,start:'2026-12-29T10:00',end:'2027-01-04T20:00',routes:{
       '1-star raids':[25,39,163], '2 km eggs':[172,173,174,175,236,238,239,240,298,360,406,433,438,440,446,447,458,848],
       'Field research':[63,190,728]
     }}
@@ -30,11 +31,50 @@ const Events = (() => {
   ];
   const raidMethods=['Raids','1-star raids','3-star raids','5-star raids','Mega raids',
     'Shadow 1-star raids','Shadow 3-star raids','Shadow 5-star raids'];
+  const eggMethods=['Eggs',...[1,2,5,7,10,12].map(km=>km+' km eggs')];
+  const eggEnd='2027-03-01T10:00';
+  const seasonalEggs=[
+    {name:'Daily Adventure',routes:{'1 km eggs':[1,4,7,152,155,158,252,255,258,387,390,393,
+      495,498,501,650,653,656,722,725,728,810,813,816,906,909,912]}},
+    {name:'PokéStops and Gyms',standard:true,routes:{
+      '2 km eggs':[239,240,298,835,333,37,636],
+      '5 km eggs':[876,872,446,955,108,636],
+      '10 km eggs':[935,957,679,147,704,636]
+    }},
+    {name:'Adventure Sync · 25 km weekly',routes:{'5 km eggs':[433,440,302,236,942]}},
+    {name:'Adventure Sync · 50 km weekly',routes:{'10 km eggs':[443,848,621,780,996]}},
+    {name:'Friend gifts',routes:{'7 km eggs':[52,263,554,618,222,74,50]},
+      forms:{52:'Galarian',263:'Galarian',554:'Galarian',618:'Galarian',222:'Galarian',74:'Alolan',50:'Alolan'}},
+    {name:'Mateo · Route gifts',routes:{'7 km eggs':[222,79,215,58,550]},
+      forms:{222:'Galarian',79:'Galarian',215:'Hisuian',58:'Hisuian',550:'White-striped'}},
+    {name:'Team GO Rocket Leaders',routes:{'12 km eggs':[551,629,944,674,757,965]}}
+  ].map(pool=>({...pool,seasonal:true,start:'2026-12-01T10:00',end:eggEnd}));
+
+  function eggs(rows,added,now=Date.now()) {
+    const events=calendar(rows,added,now,schedule.concat(seasonalEggs));
+    const replaced=new Set(events.filter(event=>event.replacesStandardEggs && event.phase==='Active')
+      .flatMap(event=>Object.keys(event.routes)));
+    const pools=[];
+    for (const event of events) {
+      if (event.phase==='Ended') continue;
+      for (const method of Object.keys(event.routes)) {
+        if (!eggMethods.includes(method) || (event.standard && replaced.has(method))) continue;
+        const targets=event.targets.filter(target=>target.methods.includes(method)).map(target=>({
+          ...target,form:event.forms?.[target.id]
+        }));
+        const source=event.index!==undefined ? 'Local' : event.seasonal ? event.name : 'Event';
+        pools.push({method,source,name:event.name,phase:event.phase,start:event.start,end:event.end,targets});
+      }
+    }
+    return pools.sort((a,b)=>Number(a.source!=='Event')-Number(b.source!=='Event') ||
+      (parseInt(a.method,10) || 0)-(parseInt(b.method,10) || 0));
+  }
+
   function custom(name,start,end,method,numbers) {
     if (!name.trim() || name.length>80) throw Error('Enter an event name of up to 80 characters.');
     if (![start,end].every(value=>/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(value) && Number.isFinite(Date.parse(value))) ||
         Date.parse(start)>=Date.parse(end)) throw Error('Choose a start and a later end time.');
-    if (!['Wild',...raidMethods,'Eggs','Research','Other'].includes(method)) throw Error('Choose an encounter method.');
+    if (!['Wild',...raidMethods,...eggMethods,'Research','Other'].includes(method)) throw Error('Choose an encounter method.');
     if (!/^\d+(?:(?:\s*,\s*|\s+)\d+)*$/.test(numbers.trim()))
       throw Error('Separate Pokédex numbers with commas or spaces.');
     const ids=[...new Set(numbers.trim().split(/[,\s]+/).map(Number))];
@@ -93,6 +133,6 @@ const Events = (() => {
       a.tier.localeCompare(b.tier));
   }
   const raidEnd=rotations.reduce((last,event)=>event.end>last ? event.end : last,'');
-  return {key,custom,read,update,calendar,raids,raidMethods,raidEnd};
+  return {key,custom,read,update,calendar,raids,raidMethods,raidEnd,eggs,eggMethods,eggEnd};
 })();
 if (typeof module!=='undefined') module.exports=Events;

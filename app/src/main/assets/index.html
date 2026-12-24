@@ -65,8 +65,8 @@ progress{width:100%;accent-color:#6ce6bf}nav{margin-top:14px}select{flex:1}input
 #eventList article span{font-size:13px;color:#006658}
 #eventList button{margin-top:10px}
 #eventError{color:#942d26}
-#views{display:grid;grid-template-columns:repeat(6,1fr)}
-@media(max-width:580px){#views{grid-template-columns:repeat(3,1fr)}}
+#views{display:grid;grid-template-columns:repeat(7,1fr)}
+@media(max-width:680px){#views{grid-template-columns:repeat(3,1fr)}}
 #raidsPanel section{margin:12px 0;padding:16px}
 #raidsPanel h2{font-size:20px;margin:0 0 6px}
 #raidsPanel select{width:100%;margin-top:7px}
@@ -74,6 +74,14 @@ progress{width:100%;accent-color:#6ce6bf}nav{margin-top:14px}select{flex:1}input
 #raidsPanel article b{display:block;font-size:17px}
 #raidList .missing{color:#006658;font-weight:700}
 #addRaid{width:100%;margin-top:12px}
+#eggsPanel section{margin:12px 0;padding:16px}
+#eggsPanel h2{font-size:20px;margin:0 0 6px}
+#eggsPanel select,#addEggs{width:100%;margin-top:8px}
+#eggList h3{margin:0;font-size:16px;overflow-wrap:anywhere}
+#eggList article{display:block}
+#eggList ul{list-style:none;padding:0;margin:8px 0 0}
+#eggList li{display:flex;justify-content:space-between;gap:8px;padding:6px 0;font-size:14px}
+#eggList b{color:#006658}
 </style>
 <div id="tracker"><header><h1>pokedex-tracker</h1><div><button id="backup">Backup</button> <button id="add">Import</button></div></header>
 <div hidden id="formats"><p>Export all saved entries, including filtered rows.</p>
@@ -85,9 +93,21 @@ progress{width:100%;accent-color:#6ce6bf}nav{margin-top:14px}select{flex:1}input
 </select><span id="scope"></span><strong id="total"></strong><progress id="bar"></progress><div id="detail"></div><small id="asof"></small></section>
 <button id="scan" style="width:100%;margin-top:12px" hidden>Scan screenshot or recording</button>
 <button id="undo" hidden>Undo last region repair</button>
-<nav id="views" aria-label="View"><button id="entries">Collection</button><button id="regions">Regions</button><button id="travelTab" aria-pressed="false">Travel</button><button id="eventsTab" aria-pressed="false">Events</button><button id="raidsTab" aria-pressed="false">Raids</button><button id="historyTab">History</button></nav>
+<nav id="views" aria-label="View"><button id="entries">Collection</button><button id="regions">Regions</button><button id="travelTab" aria-pressed="false">Travel</button><button id="eventsTab" aria-pressed="false">Events</button><button id="raidsTab" aria-pressed="false">Raids</button><button id="eggsTab" aria-pressed="false">Eggs</button><button id="historyTab">History</button></nav>
 <details><summary>Manage data</summary><p>Use Backup to export collection entries before clearing this device. Backups exclude local events, history and repair undo.</p><button id="clearData">Clear tracker data…</button></details>
 <div id="message" role="status"></div>
+<div id="eggsPanel" hidden>
+<section><h2>Egg hatches</h2><div id="eggCounts" role="status"></div></section>
+<select id="eggPeriod" aria-label="Egg availability"><option value="Active">Current pools</option><option>Upcoming</option></select>
+<select id="eggDistance" aria-label="Egg distance"><option value="">All distances</option></select>
+<select id="eggSource" aria-label="Egg source"><option value="">All sources</option></select>
+<select id="eggStatus" aria-label="Hatch registration"><option value="">All registrations</option><option>Missing</option><option>Unrecorded</option><option>Caught</option></select>
+<small id="eggCoverage"></small>
+<small>Check the egg in Pokémon GO for its possible hatches. The pool depends on when you received it. Catches count across forms.</small>
+<button id="addEggs">Add a local egg pool</button>
+<div id="eggError" role="alert"></div>
+<div id="eggList"></div>
+</div>
 <div id="raidsPanel" hidden>
 <section><h2>Raid bosses</h2><div id="raidCounts" role="status"></div></section>
 <select id="raidPeriod" aria-label="Rotation"><option value="Active">Current rotation</option><option>Upcoming</option></select>

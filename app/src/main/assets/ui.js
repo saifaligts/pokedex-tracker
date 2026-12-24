@@ -25,16 +25,16 @@ el('release').onchange = render;
 function breakdown(stats) {
   return stats.seen_only+' seen only · '+stats.unseen+' unseen · '+stats.unknown+' unknown · '+stats.unrecorded+' unrecorded';
 }
+const extraPanels=['travel','history','events','raids','eggs'];
+function selectPanel(panel) {
+  for (const name of extraPanels) {
+    el(name+'Panel').hidden=name!==panel;
+    el(name+'Tab').setAttribute('aria-pressed',String(name===panel));
+  }
+}
 function showView(dashboard, region='') {
-  el('raidsPanel').hidden=true;
-  el('raidsTab').setAttribute('aria-pressed','false');
-  el('eventsPanel').hidden=true;
-  el('eventsTab').setAttribute('aria-pressed','false');
-  el('travelPanel').hidden=true;
-  el('travelTab').setAttribute('aria-pressed','false');
+  selectPanel(null);
   el('summary').hidden=false;
-  el('historyPanel').hidden=true;
-  el('historyTab').setAttribute('aria-pressed','false');
   el('dashboard').hidden = !dashboard;
   el('collection').hidden = dashboard;
   if (!dashboard) {
@@ -51,17 +51,11 @@ el('entries').onclick = () => showView(false);
 function openPanel(panel) {
   for (const id of ['dashboard','collection','summary']) el(id).hidden=true;
   for (const id of ['entries','regions']) el(id).setAttribute('aria-pressed','false');
-  for (const name of ['travel','history','events','raids']) {
-    el(name+'Panel').hidden=name!==panel;
-    el(name+'Tab').setAttribute('aria-pressed',String(name===panel));
-  }
+  selectPanel(panel);
   render();
   window.scrollTo(0,0);
 }
-el('raidsTab').onclick=()=>openPanel('raids');
-el('eventsTab').onclick=()=>openPanel('events');
-el('historyTab').onclick=()=>openPanel('history');
-el('travelTab').onclick=()=>openPanel('travel');
+for (const name of extraPanels) el(name+'Tab').onclick=()=>openPanel(name);
 el('continent').replaceChildren(new Option('All continents',''),...Travel.continents.map(name=>new Option(name,name)));
 function updateCountries() {
   const countries=Travel.countries(el('continent').value);
@@ -105,6 +99,7 @@ function renderTravel() {
 }
 
 function render(){
+  if (!el('eggsPanel').hidden) return renderEggs();
   if (!el('raidsPanel').hidden) return renderRaids();
   if (!el('eventsPanel').hidden) return renderEvents();
   if (!el('travelPanel').hidden) return renderTravel();
@@ -603,7 +598,70 @@ function renderRaids() {
   }
   if (!list.childElementCount) list.textContent='No matching raids in this schedule.';
 }
+for (const method of Events.eggMethods) {
+  el('eggDistance').append(new Option(method==='Eggs' ? 'Unspecified distance' : method,method));
+  if (method!=='Eggs') el('eventMethod').append(new Option(method,method));
+}
+for (const id of ['eggPeriod','eggDistance','eggSource','eggStatus']) el(id).onchange=renderEggs;
+el('addEggs').onclick=()=>{
+  openPanel('events');
+  el('addEvent').open=true;
+  el('eventMethod').value=el('eggDistance').value || 'Eggs';
+  el('eventName').focus();
+};
+function renderEggs() {
+  const list=el('eggList');
+  list.replaceChildren();
+  let added=[];
+  el('eggError').textContent='';
+  try { added=Events.read(localStorage); }
+  catch { el('eggError').textContent='Local events could not be read. Showing bundled pools.'; }
+  const now=Date.now();
+  const end=new Date(Events.eggEnd);
+  el('eggCoverage').textContent=now>=end.getTime() ? 'Season ended. Add a local egg pool for newer dates.' :
+    'Offline snapshot · Dec 24, 2026 · Season ends Mar 1, 2027 at 10 am local time';
+  const distance=el('eggDistance').value;
+  const status=el('eggStatus').value;
+  const pools=Events.eggs(rows,added,now).filter(pool=>pool.phase===el('eggPeriod').value &&
+    (!distance || distance===pool.method));
+  const sources=new Set(pools.map(pool=>pool.source));
+  const menu=el('eggSource');
+  const previous=menu.value;
+  menu.replaceChildren(new Option('All sources',''),...Array.from(sources,name=>new Option(name,name)));
+  if (sources.has(previous)) menu.value=previous;
+  const counts=new Map();
+  for (const pool of pools) {
+    if (menu.value && menu.value!==pool.source) continue;
+    for (const target of pool.targets) counts.set(target.id,target.status);
+    const matches=pool.targets.filter(target=>!status || target.status===status);
+    if (!matches.length) continue;
+    const article=document.createElement('article');
+    const title=document.createElement('h3');
+    title.textContent=pool.method+' · '+pool.name;
+    article.append(title);
+    if (pool.source==='Event' || pool.source==='Local') {
+      const note=document.createElement('small');
+      note.textContent=new Date(pool.start).toLocaleString()+' – '+new Date(pool.end).toLocaleString();
+      article.append(note);
+    }
+    const group=document.createElement('ul');
+    for (const target of matches) {
+      const item=document.createElement('li');
+      const state=document.createElement(target.status==='Missing' ? 'b' : 'span');
+      state.textContent=target.status;
+      item.append([target.form,target.name].filter(Boolean).join(' '),state);
+      group.append(item);
+    }
+    article.append(group);
+    list.append(article);
+  }
+  const values=[...counts.values()];
+  el('eggCounts').textContent=['Missing','Unrecorded','Caught'].map(state=>
+    values.filter(value=>value===state).length+' '+state.toLowerCase()).join(' · ');
+  if (!list.childElementCount) list.textContent='No matching hatches in this schedule.';
+}
 function refreshEvents() {
+  if (!document.hidden && !el('eggsPanel').hidden) renderEggs();
   if (!document.hidden && !el('raidsPanel').hidden) renderRaids();
   if (!document.hidden && !el('eventsPanel').hidden) renderEvents();
 }
