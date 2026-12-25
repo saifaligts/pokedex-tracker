@@ -271,6 +271,10 @@ for (const format of ['json','csv']) {
 for(const id of ['region','filter','query','method','unrecorded','registeredOnly']) el(id).oninput=render;
 render();
 
+if (typeof window.Android?.pinProgressWidget==='function') {
+  el('pinWidget').hidden=false;
+  el('pinWidget').onclick=()=>Android.pinProgressWidget();
+}
 if (window.Android && typeof Android.scanMedia === 'function') {
   el('scan').hidden = false;
   el('scan').onclick = () => Android.scanMedia();
@@ -412,7 +416,7 @@ function reviewScan(report) {
     apply.onclick=el('discard').onclick=subset.onchange=mode.onchange=target.onchange=verified.onchange=null;
     el('scan').focus();
   }
-  el('frames').textContent=report.analyzed+' analyzed · '+report.duplicates+' duplicates · '+report.skipped+' unreadable';
+  el('frames').textContent=report.analyzed+' analyzed'+(report.extra ? ' ('+report.extra+' extra)' : '')+' · '+report.duplicates+' duplicates · '+report.skipped+' unreadable';
   mode.value='merge';
   target.replaceChildren();
   mode.onchange=changeMode;

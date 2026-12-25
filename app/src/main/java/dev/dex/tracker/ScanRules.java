@@ -17,6 +17,18 @@ final class ScanRules {
         return Math.max(200, (duration + 1199) / 1200);
     }
 
+    // Only retry between neighboring samples. A duplicate endpoint adds no evidence.
+    static boolean retryBetween(long previous, long current, long step, int attempts,
+                                boolean weak, int[] left, int[] right) {
+        long gap = current - previous;
+        return weak && previous >= 0 && gap >= 100 && gap <= step && attempts < 120
+                && !duplicate(left, right);
+    }
+
+    static boolean distinctMidpoint(int[] left, int[] middle, int[] right) {
+        return !duplicate(left, middle) && !duplicate(right, middle);
+    }
+
     static boolean adjacent(int id, int x, int y, int other, int ox, int oy, int pitch) {
         return (Math.abs(other - id) == 1 || Math.abs(other - id) == 2) && Math.abs(oy - y) < pitch / 8
                 && Math.abs((ox - x) - (other - id) * pitch) < pitch / 4;
@@ -85,7 +97,7 @@ final class ScanRules {
             if (count == 0) first = ms;
             if (state != State.UNKNOWN && next != State.UNKNOWN && state != next) conflict = true;
             if (next != State.UNKNOWN) {
-                if (clear == 0) first = ms;
+                if (clear == 0 || ms < first) first = ms;
                 if (lastClear != ms) clear++;
                 lastClear = ms;
                 state = next;

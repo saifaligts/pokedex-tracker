@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Recheck weak video readings with up to 120 extra frames between samples. Skip duplicate checks and keep disagreements in review.
+- Added an in-app shortcut to place the progress widget, with manual instructions for other launchers.
+
 - Added the Pokédex progress home screen widget. It shows released-species completion and seen-only counts and opens the tracker on tap.
 
 - Sample scrolling recordings more frequently, check the final frame, flag gaps and skip single-frame video estimates, unclear results and conflicts by default. Screenshots still support one clear reading.

@@ -49,7 +49,8 @@ final class VideoScan {
             return report(1, 0, 0, false);
         }
         MediaMetadataRetriever decoder = new MediaMetadataRetriever();
-        int samples = 0, duplicates = 0, skipped = 0;
+        int samples = 0, duplicates = 0, skipped = 0, attempts = 0, extra = 0;
+        long previousMs = -1;
         int[] previous = null;
         try (TextRecognizer reader = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)) {
             decoder.setDataSource(context, uri);
@@ -67,10 +68,31 @@ final class VideoScan {
                 if (frame == null) { skipped++; continue; }
                 try {
                     int[] current = signature(frame);
-                    if (ScanRules.duplicate(previous, current)) { duplicates++; continue; }
-                    previous = current;
-                    analyze(frame, reader, ms);
-                    samples++;
+                    boolean duplicate = ScanRules.duplicate(previous, current);
+                    if (duplicate) {
+                        duplicates++;
+                    } else {
+                        analyze(frame, reader, ms);
+                        samples++;
+                        if (!cancelled && ScanRules.retryBetween(previousMs, ms, step, attempts,
+                                weakAt(previousMs, ms), previous, current)) {
+                            attempts++;
+                            long midpoint = previousMs + (ms - previousMs) / 2;
+                            Bitmap middle = decode(decoder, midpoint * 1000, width, height);
+                            if (middle == null) skipped++;
+                            else try {
+                                if (ScanRules.distinctMidpoint(previous, signature(middle), current)) {
+                                    analyze(middle, reader, midpoint);
+                                    samples++;
+                                    extra++;
+                                } else duplicates++;
+                            } finally {
+                                middle.recycle();
+                            }
+                        }
+                        previous = current;
+                    }
+                    previousMs = ms;
                 } finally {
                     frame.recycle();
                 }
@@ -78,7 +100,15 @@ final class VideoScan {
         } finally {
             decoder.release();
         }
-        return report(samples, duplicates, skipped, true);
+        return report(samples, duplicates, skipped, true).put("extra", extra);
+    }
+
+    private boolean weakAt(long previous, long current) {
+        for (ScanRules.Evidence evidence : results.values()) {
+            if (evidence.clearSamples() < 2 &&
+                    (evidence.firstMs() == previous || evidence.firstMs() == current)) return true;
+        }
+        return false;
     }
 
     private void analyze(Bitmap frame, TextRecognizer reader, long ms) throws Exception {

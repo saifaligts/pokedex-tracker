@@ -1,6 +1,8 @@
 package dev.dex.tracker;
 
 import android.app.Activity;
+import android.appwidget.AppWidgetManager;
+import android.content.ComponentName;
 import android.app.AlertDialog;
 import android.net.Uri;
 import android.content.Intent;
@@ -52,6 +54,15 @@ public class MainActivity extends Activity {
     public class Documents {
         @JavascriptInterface public void updateProgress(int caught, int seen, int total) {
             ProgressWidget.publish(getApplicationContext(), caught, seen, total);
+        }
+        @JavascriptInterface public void pinProgressWidget() {
+            runOnUiThread(() -> {
+                AppWidgetManager manager = AppWidgetManager.getInstance(MainActivity.this);
+                ComponentName provider = new ComponentName(MainActivity.this, ProgressWidget.class);
+                if (manager.isRequestPinAppWidgetSupported()
+                        && manager.requestPinAppWidget(provider, null, null)) return;
+                message(getString(R.string.widget_manual));
+            });
         }
         @JavascriptInterface public void scanMedia() {
             runOnUiThread(() -> {

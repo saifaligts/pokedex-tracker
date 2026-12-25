@@ -95,4 +95,24 @@ public class ScanRulesTest {
         evidence.observe(SEEN_ONLY, 600);
         assertTrue(evidence.needsReview(true));
     }
+
+    @Test public void rechecksOnlyWeakAdjacentFramesWithinBudget() {
+        int[] left = {10,10}, right = {90,90};
+        assertTrue(ScanRules.retryBetween(0,200,200,0,true,left,right));
+        assertFalse(ScanRules.retryBetween(0,200,200,0,false,left,right));
+        assertFalse(ScanRules.retryBetween(0,200,200,120,true,left,right));
+        assertFalse(ScanRules.retryBetween(0,400,200,0,true,left,right));
+        assertFalse(ScanRules.retryBetween(0,200,200,0,true,left,left));
+        assertFalse(ScanRules.distinctMidpoint(left,left,right));
+        assertFalse(ScanRules.distinctMidpoint(left,right,right));
+        assertTrue(ScanRules.distinctMidpoint(left,new int[]{50,50},right));
+    }
+
+    @Test public void earlierRetryPreservesTimeAndFlagsDisagreement() {
+        ScanRules.Evidence evidence = new ScanRules.Evidence();
+        evidence.observe(CAUGHT, 200);
+        evidence.observe(SEEN_ONLY, 100);
+        assertEquals(100, evidence.firstMs());
+        assertTrue(evidence.needsReview(true));
+    }
 }
